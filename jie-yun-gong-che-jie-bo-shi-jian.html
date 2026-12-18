@@ -1374,6 +1374,45 @@
         min-height: 38px; padding: 0 14px;
         font-weight: 700; font-size: 13.5px; margin-top: 2px;
       }
+      /* 飛機段：依日期＋起訖機場列出航班點選 */
+      .flight-list-btn {
+        border: 1.5px solid var(--flight); color: var(--flight);
+        background: var(--flight-soft); border-radius: 999px;
+        min-height: 44px; padding: 0 16px; cursor: pointer;
+        font-weight: 900; font-size: 15px;
+      }
+      .flight-list-btn[disabled] { opacity: .55; cursor: default; }
+      .flight-opts {
+        margin-top: 8px; border: 1.5px solid var(--line);
+        border-radius: 12px; overflow: hidden;
+        max-height: 320px; overflow-y: auto;
+      }
+      .flight-opt {
+        width: 100%; display: flex; align-items: center; gap: 10px;
+        text-align: left; cursor: pointer; border: 0;
+        border-top: 1px solid var(--line);
+        background: transparent; color: var(--ink);
+        padding: 10px 12px; min-height: 52px; font-size: 15px;
+      }
+      .flight-opt:first-child { border-top: 0; }
+      .flight-opt.active {
+        background: var(--flight-soft); font-weight: 900;
+      }
+      .flight-opt .fno {
+        font-weight: 900; font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .flight-opt .ftime {
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .flight-opt .fmeta {
+        margin-left: auto; text-align: right; font-size: 12.5px;
+        color: var(--sub); line-height: 1.45;
+      }
+      .flight-list-note {
+        font-size: 13px; color: var(--sub); line-height: 1.6;
+        margin: 8px 0 0;
+      }
 
       /* ---------- 直式大方塊組合（種類列＋路線序列，一列四個換行：
          七種路段排 4+3，維持大字、大圖示、大觸控區，年長者友善） ---------- */
@@ -1887,7 +1926,7 @@
 
         /* ---------- 基本參數 ---------- */
         var API_BASE = "https://transit-proxy.tdagold.workers.dev";
-        var APP_VERSION = "2026.12.18.25"; // 新增飛機路段（依預想圖）：路線組合加「飛機」方塊，種類列與序列改一列四個換行（七種排 4+3，維持年長者大方塊）；輸入航班號碼＋日期，按「更新」才查詢即時狀態並快取 3 分鐘——台灣機場起訖航班經代理查 TDX 航空 FIDS（起訖、表訂／預計／實際起降、航廈、登機門、準時／延誤／取消），代理航班端點未部署或查不到時退公開航線資料（adsbdb）帶入起訖機場、時間以表訂標示估算，不假裝即時。飛機段像自選車次固定班次串進時間軸：前段倒推最晚出門（含提前報到緩衝，預設 90 分），後段依預計抵達＋出關緩衝（預設 45 分）順推；詳細面板顯示航班狀態一列。上一版：結論卡頂列改更新靠左、去程／回程置中、設定齒輪獨立圓形按鈕靠右；結論卡背景換預想圖的深藍漸層＋弧形光紋＋玻璃描邊（淺／深模式同風格）。上一版：路線組合方塊加大（依預想圖，年長者友善）：種類列與路線序列改六欄格線，一列剛好六個、欄寬隨螢幕伸縮；方塊高 62→90px、字 12.5→16.5px、圖示 18→25px，序列方塊同步加大（編號徽章與 × 觸控區一併放大），窄螢幕仍六個一列、只微縮字級。上一版：存檔 chip 只顯示名稱（方向／時間小字拿掉，完整摘要留在 title）；下方末班車卡片（按鈕＋面板）移除，末班改由設定存檔（如「末班車」存檔）一鍵套用，主畫面文字不再指向已移除的面板，末班計算與停在末班資訊的邏輯不變。上一版：進階設定併進路線設定（依預想圖）：拿掉獨立進階摺疊區，路線設定同卡分兩區——① 路線組合（拖拉方塊＋每段明細）② 進階設定（安全緩衝滑桿，id 不變、去回程各自保存照舊），儲存的路線接在下方；收折列副標改顯示段數與安全緩衝分鐘。上一版：版面再優化（依預想圖）：去程／回程縮小與齒輪、更新同一排收進結論卡右上，查詢設定面板改在結論卡下方展開；結論卡改深色底＋更大字突顯主要資訊，其他控制退後（路線 chips 淡化、控制縮小半透明）。新增路線內設定存檔：路線 chips 下方小排淡色 chips，命名保存目前方向＋順推／反推＋日別＋時間＋安全緩衝（如末班車／首班車），點選一鍵套用、× 兩段確認刪除、同名覆寫，每條路線各自保存（複製路線一併複製）。上一版：版面優化（依預想圖）：結論卡副行拿掉與時間軸第一列重複的出門時間，只留總旅程／等候；接下來幾班（順推／沒車／反推提早一班）改為只突出「出門 → 抵達」大字，各段班次時間降為下方小字。上一版：即時到站列與鎖定列合併成一列（依預想圖）：左邊即時狀態，右邊定位／鎖定兩個小圖示按鈕，第一次使用帶小字標籤、用過後各自只剩圖示（紀錄存這台裝置）；定位明細與鎖定狀態改為啟用時才出現一行，平常不再佔兩列。上一版：排版重排（依預想圖）：主畫面順序改為路線 chips → 去回程列（右邊齒輪）→ 結論卡 → 時間軸；查詢設定（順推／反推、平日／假日、時間）收進齒輪點開展開，摘要顯示在面板標題列、齒輪 aria-label 帶目前條件，展開偏好照舊記住；主畫面交換按鈕拿掉，收進查詢設定底部「⇄ 交換去回程」。上一版：查詢時機改版：只有開啟／切換路線／去回程或按「更新」才查詢即時資料，編輯路段、開末班／詳細面板、開定位、背景清單過期都不再偷抓吃配額（過期清單／時刻表先用舊的，按更新才刷新；編輯後橫幅提示按更新查詢）；按更新正值配額節流／退避而排定等候期間，主畫面顯示醒目橫幅「配額等候中，HH:MM 自動更新（約 N 秒後）」即時倒數，明說不用再按、不是程式壞掉。上一版：完整檢查更新流程：設定時間後按「更新」若正值 TDX 節流／退避，不再默默沒反應——排定在可更新時間自動重抓，按鈕與狀態列標示時間；按更新先套用時間欄已設定的時間（就算 input 事件漏掉也生效），更新完成／已是最新／失敗都在按鈕短暫標示；靜態清單背景重試加 60 秒節流、不再吃掉即時 ETA 配額，手動更新則可立即重試未新鮮的時刻表／班表。上一版：回程同方向已存資料修復：回程車輛段與去程逐段同順序同上下車站時，開啟自動把回程反轉為回程方向（保留回程查詢時間設定）並在畫面說明，不再查到去程方向跳隔天首班。上一版：新訪客首次開啟給全新空白頁面：不預載常用路線或任何人的路線，路線清單空白、引導新增第一條（新路線先只有一段步行）；已有儲存路線／舊版設定遷移不受影響，空白頁面不抓即時資料。小工具同樣顯示尚未新增路線。上一版：鎖定後依定位實際進度修正時間點：已走完段標實際約時間、目前段由完成%推實際發車、後續段與預計抵達順移重算（高鐵／台鐵不提早於計畫班次），計畫時間小字對照；修正值與各段實際發車存進鎖定，下車步行／定位中斷／重開不跳回計畫。上一版：鎖定後依定位修正時間點。本版新增機捷獨立路段種類（桃園捷運 TYMC A線）：拖拉方塊「機捷」、站點點選、直達／普通車分別配班與車程、末班、詳細路線圖標直達停靠站、定位座標；時刻表以 operator=TYMC 查詢，代理未更新前以首末班＋15分班距估算並標示
+        var APP_VERSION = "2026.12.18.26"; // 飛機段可依日期＋起訖機場點選航班（依預想圖）：編輯飛機段先選日期與起訖機場代碼，點「列出航班」經代理新端點 /api/flights 查台灣機場 FIDS 列出當日該航線航班（航班號碼、表訂起訖、狀態），點一班自動帶入航班號碼／起訖／表訂時間並種入狀態快取；查無該日期航班（FIDS 只列近日、日期太遠）、起訖都非台灣機場或代理端點未部署時誠實標示並提示改填航班號碼。代理 worker.js 同步新增 /api/flights（與 /api/flight 共用 FIDS 快取），待部署。上一版：新增飛機路段（依預想圖）：路線組合加「飛機」方塊，種類列與序列改一列四個換行（七種排 4+3，維持年長者大方塊）；輸入航班號碼＋日期，按「更新」才查詢即時狀態並快取 3 分鐘——台灣機場起訖航班經代理查 TDX 航空 FIDS（起訖、表訂／預計／實際起降、航廈、登機門、準時／延誤／取消），代理航班端點未部署或查不到時退公開航線資料（adsbdb）帶入起訖機場、時間以表訂標示估算，不假裝即時。飛機段像自選車次固定班次串進時間軸：前段倒推最晚出門（含提前報到緩衝，預設 90 分），後段依預計抵達＋出關緩衝（預設 45 分）順推；詳細面板顯示航班狀態一列。上一版：結論卡頂列改更新靠左、去程／回程置中、設定齒輪獨立圓形按鈕靠右；結論卡背景換預想圖的深藍漸層＋弧形光紋＋玻璃描邊（淺／深模式同風格）。上一版：路線組合方塊加大（依預想圖，年長者友善）：種類列與路線序列改六欄格線，一列剛好六個、欄寬隨螢幕伸縮；方塊高 62→90px、字 12.5→16.5px、圖示 18→25px，序列方塊同步加大（編號徽章與 × 觸控區一併放大），窄螢幕仍六個一列、只微縮字級。上一版：存檔 chip 只顯示名稱（方向／時間小字拿掉，完整摘要留在 title）；下方末班車卡片（按鈕＋面板）移除，末班改由設定存檔（如「末班車」存檔）一鍵套用，主畫面文字不再指向已移除的面板，末班計算與停在末班資訊的邏輯不變。上一版：進階設定併進路線設定（依預想圖）：拿掉獨立進階摺疊區，路線設定同卡分兩區——① 路線組合（拖拉方塊＋每段明細）② 進階設定（安全緩衝滑桿，id 不變、去回程各自保存照舊），儲存的路線接在下方；收折列副標改顯示段數與安全緩衝分鐘。上一版：版面再優化（依預想圖）：去程／回程縮小與齒輪、更新同一排收進結論卡右上，查詢設定面板改在結論卡下方展開；結論卡改深色底＋更大字突顯主要資訊，其他控制退後（路線 chips 淡化、控制縮小半透明）。新增路線內設定存檔：路線 chips 下方小排淡色 chips，命名保存目前方向＋順推／反推＋日別＋時間＋安全緩衝（如末班車／首班車），點選一鍵套用、× 兩段確認刪除、同名覆寫，每條路線各自保存（複製路線一併複製）。上一版：版面優化（依預想圖）：結論卡副行拿掉與時間軸第一列重複的出門時間，只留總旅程／等候；接下來幾班（順推／沒車／反推提早一班）改為只突出「出門 → 抵達」大字，各段班次時間降為下方小字。上一版：即時到站列與鎖定列合併成一列（依預想圖）：左邊即時狀態，右邊定位／鎖定兩個小圖示按鈕，第一次使用帶小字標籤、用過後各自只剩圖示（紀錄存這台裝置）；定位明細與鎖定狀態改為啟用時才出現一行，平常不再佔兩列。上一版：排版重排（依預想圖）：主畫面順序改為路線 chips → 去回程列（右邊齒輪）→ 結論卡 → 時間軸；查詢設定（順推／反推、平日／假日、時間）收進齒輪點開展開，摘要顯示在面板標題列、齒輪 aria-label 帶目前條件，展開偏好照舊記住；主畫面交換按鈕拿掉，收進查詢設定底部「⇄ 交換去回程」。上一版：查詢時機改版：只有開啟／切換路線／去回程或按「更新」才查詢即時資料，編輯路段、開末班／詳細面板、開定位、背景清單過期都不再偷抓吃配額（過期清單／時刻表先用舊的，按更新才刷新；編輯後橫幅提示按更新查詢）；按更新正值配額節流／退避而排定等候期間，主畫面顯示醒目橫幅「配額等候中，HH:MM 自動更新（約 N 秒後）」即時倒數，明說不用再按、不是程式壞掉。上一版：完整檢查更新流程：設定時間後按「更新」若正值 TDX 節流／退避，不再默默沒反應——排定在可更新時間自動重抓，按鈕與狀態列標示時間；按更新先套用時間欄已設定的時間（就算 input 事件漏掉也生效），更新完成／已是最新／失敗都在按鈕短暫標示；靜態清單背景重試加 60 秒節流、不再吃掉即時 ETA 配額，手動更新則可立即重試未新鮮的時刻表／班表。上一版：回程同方向已存資料修復：回程車輛段與去程逐段同順序同上下車站時，開啟自動把回程反轉為回程方向（保留回程查詢時間設定）並在畫面說明，不再查到去程方向跳隔天首班。上一版：新訪客首次開啟給全新空白頁面：不預載常用路線或任何人的路線，路線清單空白、引導新增第一條（新路線先只有一段步行）；已有儲存路線／舊版設定遷移不受影響，空白頁面不抓即時資料。小工具同樣顯示尚未新增路線。上一版：鎖定後依定位實際進度修正時間點：已走完段標實際約時間、目前段由完成%推實際發車、後續段與預計抵達順移重算（高鐵／台鐵不提早於計畫班次），計畫時間小字對照；修正值與各段實際發車存進鎖定，下車步行／定位中斷／重開不跳回計畫。上一版：鎖定後依定位修正時間點。本版新增機捷獨立路段種類（桃園捷運 TYMC A線）：拖拉方塊「機捷」、站點點選、直達／普通車分別配班與車程、末班、詳細路線圖標直達停靠站、定位座標；時刻表以 operator=TYMC 查詢，代理未更新前以首末班＋15分班距估算並標示
         var IS_WIDGET =
           document.documentElement.dataset.hatchView === "widget";
         var MRT_FIRST = 6 * 60;
@@ -3173,6 +3212,7 @@
         var traStationsLoaded = false;
         var traStationsError = null; // 站清單抓取失敗原因（明說，不默默退回）
         var flightCache = {};     // flight sig -> {info,error,errorReason,loaded,fetchedAt,lastTry}
+        var flightListState = {}; // segId -> {loading,flights,error,queryKey} 依日期＋起訖列航班
         var FLIGHT_TTL_MS = 180000; // 航班狀態快取 3 分鐘（按更新強制重抓）
         var liveLoading = false, lastFetchAt = 0, lastDataAt = 0;
         /* 手動「更新」被節流／退避擋下時排定的自動重抓時間，
@@ -7440,6 +7480,133 @@
               : liveErrorReason(err);
             return flightRouteFallback(seg, sig, reason);
           });
+        }
+        /* ---------- 飛機段：依日期＋起訖機場列出航班點選 ----------
+           不知道航班號碼時：選日期與起訖機場代碼，點「列出航班」
+           經代理 /api/flights 查台灣機場 FIDS，列出當日該航線
+           航班點選帶入。只在使用者點按鈕時查詢（不背景偷抓配額）。
+           FIDS 只列近日航班：日期太遠查無時誠實標示，不假裝有
+           班表；起訖都非台灣機場也明說查不到。 */
+        function flightListQueryKey(seg) {
+          return [seg.date, seg.fromCode, seg.toCode].join("|");
+        }
+        function flightListHtml(seg) {
+          var st = flightListState[seg.id];
+          var fresh = st && st.queryKey === flightListQueryKey(seg);
+          var html = '<button type="button" class="flight-list-btn" ' +
+            'data-flight-search="' + esc(seg.id) + '"' +
+            (fresh && st.loading ? " disabled" : "") + ">" +
+            (fresh && st.loading ? "查詢中…"
+              : "列出 " + esc(seg.date) + " " + esc(seg.fromCode) +
+                " → " + esc(seg.toCode) + " 航班") + "</button>";
+          if (!fresh) {
+            return html + '<p class="flight-list-note">' +
+              "先選下方日期與出發／抵達機場代碼，再點按鈕列出" +
+              "當日航班點選，不必先知道航班號碼。</p>";
+          }
+          if (st.error) {
+            return html + '<p class="flight-list-note">' +
+              esc(st.error) + "</p>";
+          }
+          if (st.loading || !st.flights) return html;
+          if (!st.flights.length) {
+            return html + '<p class="flight-list-note">查無 ' +
+              esc(seg.date) + " " + esc(seg.fromCode) + " → " +
+              esc(seg.toCode) + " 的航班。航空即時資訊（FIDS）" +
+              "只列近日航班，日期太遠或航線無直飛時查不到；" +
+              "可改填航班號碼＋表訂時間。</p>";
+          }
+          html += '<div class="flight-opts" role="listbox" ' +
+            'aria-label="航班清單">' + st.flights.map(function (f, i) {
+              var dep = f.schedDepMin !== null &&
+                f.schedDepMin !== undefined ? fmt(f.schedDepMin) : "--:--";
+              var arr = f.schedArrMin !== null &&
+                f.schedArrMin !== undefined ? fmt(f.schedArrMin) : "--:--";
+              var meta = [f.airline, f.remark,
+                f.terminal ? "航廈 " + f.terminal : "",
+                f.gate ? "登機門 " + f.gate : ""]
+                .filter(Boolean).join(" · ");
+              return '<button type="button" class="flight-opt' +
+                (seg.flightNo === f.flightNo ? " active" : "") +
+                '" data-flight-pick="' + esc(seg.id) + "|" + i +
+                '" role="option" aria-selected="' +
+                (seg.flightNo === f.flightNo) + '">' +
+                '<span class="fno">' + esc(f.flightNo) + "</span>" +
+                '<span class="ftime">' + dep + " → " + arr + "</span>" +
+                (meta ? '<span class="fmeta">' + esc(meta) +
+                  "</span>" : "") + "</button>";
+            }).join("") + "</div>" +
+            '<p class="flight-list-note">共 ' + st.flights.length +
+            " 班，點一班自動帶入航班號碼與表訂時間。</p>";
+          return html;
+        }
+        function searchFlights(seg) {
+          var fromMeta = airportMeta(seg.fromCode);
+          var toMeta = airportMeta(seg.toCode);
+          var st = { loading: true, flights: null, error: null,
+            queryKey: flightListQueryKey(seg) };
+          flightListState[seg.id] = st;
+          if (seg.fromCode === seg.toCode) {
+            st.loading = false;
+            st.error = "出發與抵達機場相同，請改選不同機場。";
+            renderEditor();
+            return;
+          }
+          if (!(fromMeta && fromMeta.tw) && !(toMeta && toMeta.tw)) {
+            st.loading = false;
+            st.error = "起訖都不是台灣機場，航空即時資訊查不到" +
+              "這條航線的航班清單；請改填航班號碼＋表訂時間。";
+            renderEditor();
+            return;
+          }
+          renderEditor();
+          var path = "/api/flights?date=" +
+            encodeURIComponent(seg.date) + "&from=" +
+            encodeURIComponent(seg.fromCode) + "&to=" +
+            encodeURIComponent(seg.toCode);
+          fetchJson(path, 1).then(function (data) {
+            if (flightListState[seg.id] !== st) return;
+            st.loading = false;
+            if (data && data.reason === "neither-tw") {
+              st.error = "起訖都不是台灣機場，查不到航班清單；" +
+                "請改填航班號碼＋表訂時間。";
+            } else {
+              st.flights = ((data && data.flights) || []).map(
+                function (raw) {
+                  return normalizeFlightInfo(raw, "tdx");
+                }).filter(function (f) { return f && f.flightNo; });
+            }
+            renderEditor();
+          }).catch(function (err) {
+            if (flightListState[seg.id] !== st) return;
+            st.loading = false;
+            st.error = err && err.httpStatus === 404
+              ? "代理航班清單端點尚未部署（/api/flights 回應 " +
+                "404），部署後即可依日期＋起訖列出航班；" +
+                "目前請先填航班號碼。"
+              : "航班清單查詢失敗（" + liveErrorReason(err) +
+                "），請稍後再點一次，或改填航班號碼。";
+            renderEditor();
+          });
+        }
+        function pickFlight(seg, idx) {
+          var st = flightListState[seg.id];
+          if (!st || !st.flights || !st.flights[idx]) return;
+          var info = st.flights[idx];
+          seg.flightNo = normFlightNo(info.flightNo);
+          if (info.date) seg.date = info.date;
+          /* 帶入起訖／表訂時間並種入狀態快取，時間軸立即以
+             這班計算；之後按「更新」可再查最新狀態 */
+          finishFlightFetch(seg, segSignature(seg), info, null);
+          segNotes[seg.id] = "已選航班 " + seg.flightNo + "（" +
+            airportLabel(seg.fromCode, seg.fromName) + " → " +
+            airportLabel(seg.toCode, seg.toName) +
+            (seg.schedDep ? "，表訂 " + seg.schedDep : "") +
+            (seg.schedArr ? " → " + seg.schedArr : "") +
+            "），按「更新」可再查即時狀態。";
+          saveRoutes();
+          renderEditor();
+          commitSegmentEdit(false);
         }
         var liveFetchSeq = 0;
         function refreshLive(force, isAutoRetry, isTrigger) {
@@ -12980,7 +13147,9 @@
           if (seg.type === "flight") {
             var fPlanE = flightPlan(seg);
             var fEntryE = flightEntry(seg);
-            var fNote = "輸入航班號碼與日期後按「更新」查詢即時狀態" +
+            var fNote = "不知道航班號碼可先選日期與起訖機場代碼、" +
+              "點「列出航班」點選帶入；或輸入航班號碼與日期後按" +
+              "「更新」查詢即時狀態" +
               "（台灣機場起訖航班經代理查 TDX 航空 FIDS，含起訖、" +
               "預計抵達、航廈、登機門、準時／延誤；快取 3 分鐘）。" +
               "查不到時以公開航線資料帶入起訖機場、時間以表訂" +
@@ -12991,6 +13160,9 @@
             if (segNotes[id]) fNote += segNotes[id];
             fNote += transferNoteForSeg(seg);
             return '<div class="settings-grid">' +
+              fieldHtml(seg, "flightPick",
+                "依日期＋起訖機場選航班",
+                flightListHtml(seg), true) +
               fieldHtml(seg, "flightNo", "航班號碼",
                 '<input type="text" autocomplete="off" ' +
                 'autocapitalize="characters" placeholder="例如 BR198" ' +
@@ -13568,6 +13740,7 @@
               if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
                 seg.date = value;
               }
+              delete flightListState[seg.id];
               commitSegmentEdit(true);
               return;
             }
@@ -13575,6 +13748,7 @@
               var code = normAirportCode(value,
                 field === "fromCode" ? seg.fromCode : seg.toCode);
               seg[field] = code;
+              delete flightListState[seg.id];
               var meta2 = airportMeta(code);
               if (meta2) {
                 if (field === "fromCode") seg.fromName = meta2.name;
@@ -14326,6 +14500,25 @@
               var toggleId = toggleEl.getAttribute("data-seg-toggle");
               expandedSegId = expandedSegId === toggleId ? null : toggleId;
               renderEditor();
+              return;
+            }
+            /* 飛機段：列出航班／點選航班 */
+            var fSearchEl = closestAttr(el, "data-flight-search",
+              editor);
+            if (fSearchEl) {
+              var fSeg = segById(
+                fSearchEl.getAttribute("data-flight-search"));
+              if (fSeg && fSeg.type === "flight") searchFlights(fSeg);
+              return;
+            }
+            var fPickEl = closestAttr(el, "data-flight-pick", editor);
+            if (fPickEl) {
+              var fp = fPickEl.getAttribute("data-flight-pick")
+                .split("|");
+              var fpSeg = segById(fp[0]);
+              if (fpSeg && fpSeg.type === "flight") {
+                pickFlight(fpSeg, parseInt(fp[1], 10));
+              }
               return;
             }
             /* 台鐵站下拉開關／點選／交換起訖站 */
