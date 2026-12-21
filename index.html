@@ -382,6 +382,43 @@
         font-variant-numeric: tabular-nums;
       }
       .loc-line b, .lock-line b { color: var(--ink); }
+      /* 已在車上補鎖藍色列（依預想圖）：主畫面與詳細路線圖共用，
+         左邊一句你在這班車上、下一站與預計到下車站，右邊白底
+         「鎖定這台車」大按鈕；只在判定已上車且尚未鎖定時出現 */
+      .onboard-bar {
+        display: flex; align-items: center; gap: 10px;
+        background: linear-gradient(135deg, #0a4fc4, #0d6fe8);
+        color: #fff; border-radius: 16px;
+        padding: 10px 12px; margin: 0 0 10px;
+        box-shadow: 0 6px 18px rgba(10, 79, 196, .28);
+      }
+      .onboard-bar[hidden] { display: none; }
+      .onboard-bar.detail { margin: 2px 0 10px; padding: 12px 14px; }
+      .ob-icon {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.85);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .ob-text { flex: 1 1 auto; min-width: 0; line-height: 1.35; }
+      .ob-text b { display: block; font-size: 16.5px; font-weight: 900;
+        overflow-wrap: anywhere; }
+      .onboard-bar.detail .ob-text b { font-size: 18px; }
+      .ob-text span { display: block; font-size: 13px; opacity: .92;
+        font-variant-numeric: tabular-nums; margin-top: 1px; }
+      .ob-lock {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+        border: 0; background: #fff; color: #0a4fc4;
+        border-radius: 999px; min-height: 46px; padding: 0 16px;
+        font-size: 15.5px; font-weight: 900; white-space: nowrap;
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+      }
+      .ob-lock:active { opacity: .75; }
+      .ob-lock:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      @media (max-width: 380px) {
+        .ob-icon { display: none; }
+        .ob-lock { padding: 0 12px; font-size: 14.5px; }
+        .ob-text b { font-size: 15px; }
+      }
       /* 鎖定中：查詢設定、去回程／齒輪、路線 chips 用不到，
          暫時隱藏讓時間軸往上移；「更新」保留，鎖定中仍可按
          更新查即時資料（不解除鎖定、不跳班次）。解除鎖定自動
@@ -795,6 +832,56 @@
         display: inline-flex; align-items: center; gap: 5px;
       }
       .dvehicle svg { flex: 0 0 auto; }
+      /* 你搭的車：藍底車牌，與其他車的橘色（路段色）分開；
+         同站其他車仍橘色堆在下方 */
+      .dvehicles {
+        display: inline-flex; flex-direction: column;
+        align-items: flex-start; gap: 3px; position: relative; z-index: 1;
+      }
+      .dvehicle.mine { background: #0b57d0; color: #fff; }
+      .dpill.boarded { background: var(--seg-bg); color: var(--sub);
+        font-weight: 900; }
+      .dpill.nextstop { background: #c81e1e; color: #fff; font-weight: 900; }
+      /* 下一站軸點藍圈；你搭的車那列軸點回到灰圈，路線軸上
+         只剩一個藍色定位點（橘點＋藍點合成一個） */
+      .drow.vehicle.mine-vehicle .ddot, .drow.mine-vehicle .ddot {
+        border-color: var(--walk); background: var(--card);
+        width: 13px; height: 13px;
+      }
+      .drow.vehicle.next-stop .ddot, .drow.next-stop .ddot {
+        border-color: #0b57d0; background: var(--card);
+        width: 15px; height: 15px;
+      }
+      /* 你的定位點：插在兩站之間，依 GPS 進度（--here-frac）
+         在站間上下移；藍色標籤指向軸上唯一的藍點 */
+      .dhere { position: relative; height: 46px; list-style: none; }
+      .dhere + .drow { border-top: 1px solid var(--line); }
+      .dhere-label {
+        position: absolute; right: 30px; z-index: 2;
+        top: calc(4px + var(--here-frac, .5) * 16px);
+        display: inline-flex; align-items: center; gap: 4px;
+        background: #0b57d0; color: #fff; border-radius: 999px;
+        padding: 5px 11px 5px 8px; font-size: 13px; font-weight: 900;
+        line-height: 1.25; white-space: nowrap;
+        box-shadow: 0 3px 10px rgba(11, 87, 208, .35);
+      }
+      .dhere-label::after {
+        content: ""; position: absolute; right: -5px; top: 50%;
+        transform: translateY(-50%);
+        border: 5px solid transparent; border-right: 0;
+        border-left-color: #0b57d0;
+      }
+      .dhere-dot {
+        position: absolute; right: 6px; z-index: 2;
+        top: calc(11px + var(--here-frac, .5) * 16px);
+        width: 16px; height: 16px; border-radius: 50%;
+        background: #0b57d0; border: 3px solid var(--card);
+        box-shadow: 0 0 0 2px #0b57d0, 0 0 0 7px rgba(11, 87, 208, .18);
+      }
+      @media (max-width: 380px) {
+        .dhere-dot { right: 3px; }
+        .dhere-label { right: 27px; font-size: 12px; }
+      }
       /* 捷運列車位置：小圖示描邊，不用整排實心徽章 */
       .dvehicle.train {
         background: var(--card); color: var(--detail-accent);
@@ -2341,11 +2428,11 @@
       <section class="livebar" aria-label="即時資料">
         <span class="live-badge" id="liveBadge"><span class="dot"></span><span id="liveBadgeText">載入中</span></span>
         <div class="live-text" id="liveText">正在取得資料…</div>
-        <button class="icon-btn" id="geoBtn" type="button" aria-pressed="false" aria-label="我的位置" title="我的位置：在時間軸標示你現在在哪一段；位置只在這台裝置顯示，不會上傳，再按一次關閉定位">
+        <button class="icon-btn" id="geoBtn" type="button" aria-pressed="false" aria-label="我的位置" title="我的位置：在時間軸與詳細路線圖標示你現在在哪裡；已在車上時會出現「鎖定這台車」可補鎖，計畫時間過了也能鎖。位置只在這台裝置比對，不會上傳，再按一次關閉定位">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           <span class="btn-label" aria-hidden="true">定位</span>
         </button>
-        <button class="icon-btn" id="lockBtn" type="button" aria-pressed="false" aria-label="鎖定這條路線" title="鎖定這條路線：已在車上時把目前顯示的這班接駁（各段班次）固定下來，按更新或時間流逝都不會跳到下一班，各段時間依你的定位實際進度修正、計畫時間小字對照；再按一次解除鎖定">
+        <button class="icon-btn" id="lockBtn" type="button" aria-pressed="false" aria-label="鎖定這條路線" title="鎖定這條路線：把目前顯示的這班接駁固定下來，按更新或時間流逝都不會跳到下一班；已在車上但計畫時間已過時，改按藍色列的「鎖定這台車」補鎖你坐的這班。再按一次解除鎖定">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <span class="btn-label" aria-hidden="true">鎖定</span>
         </button>
@@ -2355,6 +2442,8 @@
       <!-- 定位明細／鎖定狀態：啟用時才出現一行（JS 控制顯示） -->
       <div class="loc-line" id="geoText" hidden></div>
       <div class="lock-line" id="lockText" hidden></div>
+      <!-- 已在車上但還沒鎖定：藍色列＋「鎖定這台車」補鎖（JS 控制） -->
+      <div class="onboard-bar" id="onboardBar" role="status" hidden></div>
 
       <!-- 時間軸（結論在上方 hero，這裡只放逐段明細） -->
       <div id="resultArea"><section class="result" aria-label="路線時間軸"><p class="period">正在計算…</p></section></div>
@@ -2521,7 +2610,7 @@
 
         /* ---------- 基本參數 ---------- */
         var API_BASE = "https://transit-proxy.tdagold.workers.dev";
-        var APP_VERSION = "2026.12.21.1"; // 修即時公車被安全緩衝排除（使用者截圖：6 分鐘後的車沒列出）：順推時即時 ETA 在抵達上車站之後、安全緩衝之內到的車改選這班並標「這班比較趕」、等車照實算，不再跳下一班班距估算；ETA 早於抵達上車站仍排除，班距估算／首末班／反推／末班邏輯不變。上一版：路線序列方塊放大（使用者：按鈕太小很容易按到×）：序列方塊 52→64px 與路段組合方塊同高、字放大，編號與 × 改右上／左上角落小圓徽章與圖示分開，點方塊本體展開設定，按 ×（或 Delete 鍵）先跳確認（第幾段＋摘要，確定移除／取消）防誤刪，拖出移除不變。上一版：路線設定存檔預設都有「現在」跟「末班車」兩個選項：每條路線（既有／新建／自動規劃存的）缺的自動補上、已有同名存檔不覆蓋，補過就記住（刪掉不會自己長回來）；「現在」＝目前時間出發、「末班車」＝直接看今晚末班接駁（最晚出門／抵達，末班已過停在末班資訊不跳首班），都套目前去程／回程方向、點了直接套用查詢，緩衝沿用目前設定。上一版：修小地圖沒跳出來（652 內建站序只有站名無座標，選站預覽只有文字）：點站名時若站無座標，向代理 /api/bus-stops 抓該路線站序座標補上（走既有快取／佇列／節流、失敗 60 秒內不重打，只在使用者點站時查），補到後小地圖與清單距離／推薦顯示，抓不到在預覽顯示原因小字；本機站牌清單有座標先即時顯示。上一版：移除「上車前多走／下車後多走」欄位（使用者：站牌都在同一個地方、918 也在隔壁，沒必要）：進階不再顯示兩欄、摘要與說明不再提多走，計算一律視為 0，既有存值載入時忽略不報錯。上一版：公車方案排版再優化：上車多走／下車多走改白話「上車前多走（分）」「下車後多走（分）」並收進進階（非 0 摘要提示多走分鐘）；標籤欄縮窄、路線欄縮短與方向同列、上下車間距緊縮、進階列變矮；備選方案預設摺疊確實生效（路段收起／切換路線時清除方案展開記憶，重新打開回到主要展開、備選摺疊）。上一版：公車方案編輯排版優化：標籤改短（路線／上車／下車）與欄位同列、方向合併一行下拉（自動小字）、主要方案預設展開／備選摺疊成一行摘要點開編輯、刪除鈕縮小、說明精簡。上一版：按鈕改名「複製去程」（使用者：直接寫複製去程更簡單明瞭），確認框標題「複製去程到回程？」／確定鈕「確定複製」，說明（回程將被去程反向取代）保留。上一版：「回程照去程反向」（按鈕／確認框標題／確定鈕，說明保留）；路線設定下方排版緊縮：路線序列框與方塊變矮（min-height 80→64、方塊 64→52px）、進階設定卡 summary 改一行（副標 inline、高度約減半）、管理按鈕改 3+2 格線（複製／回程照去程反向／新增一列，刪除／重置目前方向並排一列，不再全寬兩大列），按鈕高度 44px 年長者仍好點。上一版：修路線設定排版（使用者截圖回程）：回程起訖空白改從去程反向回填（座標互換）或路段推定，通用字（起點／終點）視同未填，摘要顯示實際起訖、已填預設摺疊一行；摘要列 display:flex 蓋掉 hidden 導致永遠顯示已修，移除與摘要重複的「從哪到哪」標題；路段組合方塊由巨大直排字一列四個改回橫排字一列六個（七種 6+1，高度 90→64px、圖示 25→21px，序列方塊同步）。上一版：路線設定管理區加「以去程複製回程」按鈕（去程／回程檢視都能按）：確認框明示回程現有設定將被去程反向取代，確定後回程＝去程反向（路段反序、起訖互換、公車方向翻轉上下車互換），並標記 backAuto 之後跟隨去程同步、手改回程解除。上一版：鎖定後「更新」靠右（鎖定隱藏齒輪／去回程後更新被 grid auto-placement 塞進第一欄，明確放回第三欄靠右）；新建路線回程自動複製去程反向（組去程時回程同步反向重生：路段反序、起訖互換、公車方向翻轉上下車互換、起訖地點互換，自動規劃存路線一致），手改回程後解除同步不覆蓋。上一版：修出發前在家被判在車上：提早上車例外加時間合理性門（以完成%推算上車時刻，提早超過班距級距／前段尚未完成就不算已上車），人在終點端且尚未到上車時間改判「尚未出發」標記回起點，不再顯示在車上約99%；鎖定後保留「更新」按鈕可查即時資料（只隱藏去回程／齒輪／chips 等）；結論卡頂列更新與齒輪對調（齒輪靠左、更新靠右）。上一版：路線設定區塊緊縮（使用者：區塊太大了）：自動規劃／自己組路段大卡縮小（高度約減半、副標一行）；「從哪到哪」欄位間距與高度緊縮、標籤改短（起點／終點，搜尋提示放 placeholder）、刪說明文字與重複的目前編輯藍框，起訖已填時摺疊成一行摘要（起訖・路線名稱）點編輯展開；舊路線起訖未存時以路段推定回填顯示並存檔（截圖公司-新埔-家起訖空白）。上一版：選站牌更直覺（使用者選兩個都加）：站牌清單每站顯示離錨點（上車站離上一段終點／下車站離目的地）距離與步行分鐘、最近站標「推薦」；點站名先小地圖預覽（OpenStreetMap 圖磚自繪，站牌＋錨點雙標記，免金鑰、載入失敗只剩文字），按「選這站」大按鈕才帶入，再點其他站切換預覽，取消／打字／Esc 清預覽。上一版：文案分清楚「到站」：步行段改「HH:MM 到○○站」（實際站名）、公車方案卡改「HH:MM 上車」，詳細路線圖欄位改「車到站」。上一版：新增路線欄位重排（依預想圖）：設定由上而下＝自動規劃／自己組路段並列入口（自動規劃標最簡單）→「從哪到哪」起點／終點／路線名稱（名稱預設自動起點-終點、手改不覆蓋）→路段組合＋每段明細→進階設定摺疊（安全緩衝）→複製／刪除管理區；起訖共用（規劃面板開啟直接帶入路線起訖、設定改起訖同步規劃欄並觸發公車上下車推定）；公車段欄位改路線號碼→上車站→下車站，方向自動小字可點改、縣市自動不顯示（查無站序才出現），多走只在多方案出現並改白話，首末班摺進進階；步行段只剩分鐘（起訖自動顯示）；飛機細項摺疊只留航班號碼＋日期＋報到／出關緩衝；說明改一句話。上一版：修點選公車站點後上方欄位未立即變更：點選帶入後先把搜尋欄更新為新站名並失焦，避免 renderEditor 焦點還原把舊站名塞回欄位、重開清單（資料已變、欄位顯示舊站、「目前」標在新站）。站名以站序名稱統一（清單名與站序名同站不同寫法時存站序名）。上一版： // 公車上下車站自動接續上一段/下一段地點推定（離轉乘站與終點最近站牌，手動改過不覆蓋）、步行段起訖跟著接續地點更新、上下車搜尋點選改 pointerdown 直接帶入（iOS 擋失焦可能吃掉 click）並點欄位即開清單。上一版： // 公車方向標籤改終點站行政區（使用者：寫區才分辨得出來）：「往明日世界（五股區）」式標籤，行政區以終點站座標 Nominatim reverse（zoom=14）反查、localStorage 快取＋節流佇列（同一終點只查一次），不阻塞渲染（先顯示縣市、查到再更新），站名含區名直接用、652 往新莊（新莊區）／往內湖（內湖區），查不到 fallback 縣市。上一版：公車方向標籤加終點站所在縣市（使用者要求）：「往明日世界（新北市）」，縣市以終點站實際位置為準（站牌清單比對→站序座標落在臺北市界內外→站名行政區關鍵字），判斷不出用路線縣市欄位；方向下拉/詳細分頁/末班等一律加。上一版：公車方向只顯示往終點站（使用者：方向 0/1 看不出往哪邊）：方向下拉/詳細分頁/末班等一律「往○○○」，移除（方向 0/1）；站序未載入顯示「往（載入中…）」、查不到顯示「往（查不到終點站）」，有站序以最後一站補終點。上一版：點長按右上角 ✕ 刪除路線加確認（使用者要求）：跳確認顯示路線名稱，確定刪除／取消大按鈕，確定才刪、取消保留並收起浮起；長按拖拉不變。上一版：路線長按不再多一層選單：長按 chip 約500ms 直接浮起放大、右上角出現紅色 ✕，同一手勢左右拖拉排序，放開後 ✕ 保留 8 秒可點刪，點其他地方／短按其他路線／Esc 取消浮起；刪 active 切相鄰、只剩一條不出現 ✕；桌面右鍵同樣浮起＋✕。上一版：路線長按 bottom sheet 選單（拖移排序／刪除／取消＋刪除二次確認）。上一版：上方路線 chips 排序改直接長按拖曳（使用者嫌箭頭排序醜）：長按約500ms震動＋浮起放大後左右拖，其他 chips 即時讓位、拖到邊緣自動捲動、放開落位存 routeStore.routes 陣列順序（重開保留、新增在最後、刪除不影響、active 不變）；短按切換不變，按住先橫移＝捲動 chips 列取消長按不誤觸，pointer events 觸控/滑鼠通用，Alt+方向鍵可鍵盤排序。上一版：上方路線 chips 可移動順序（⇅排序/長按進排序模式、左右大按鈕移動、完成離開）。上一版：自動規劃砍掉 TDX 驗證層（使用者同意）：Google 候選直接顯示（Google 總時間排序、不標班距末班，標「存好後按更新看即時」）、直接存成路線（walk 合併、捷運/機捷對回內建、公車段用 Google 站名+座標+路線號、縣市先猜 Taipei 並標 cityGuess），規劃全程 TDX 查詢 0 次；存好的公車段按更新查即時/站序時，若猜的縣市查無或上下車站對不上，自動反查另一縣市站序修正縣市/方向/站名並存回（去回程一併），查不到維持既有誠實標示。Google 失敗才退 TDX 規劃並明說原因、深夜明早07:00、候選有效性檢查保留。上一版：修 Google 規劃被 TDX 配額吃掉：公車站序查無城市負快取不再每次重查、Google 公車驗證 memo 去重、依已快取站牌清單決定先查哪個城市、班表查詢遇配額等候不阻塞候選、驗證滿3條即停、退回 TDX 時狀態列明示 Google 失敗原因。上一版：修純步行假路線：候選必須含 transit 段、單段步行>60分或步行佔比異常丟棄、存路線前驗證段數與車輛段、深夜 Google 無班次改以明早07:00班次規劃並標示、已存純步行且起訖>3公里顯示可能存壞警示。上一版：自動規劃接 Google Routes：按「規劃」先問代理 /api/google-routes（金鑰只在代理 secret）組候選含備選，捷運段對回內建線/站、機捷對回 A 線、公車段以 TDX 站序反查縣市/方向/上下車站，班距/末班仍查 TDX 班表補上，評分沿用轉乘懲罰＋班次少/末班早降權，候選卡標示「Google 規劃」；Google 未設定/失敗/路線解析不了（台鐵段、雙北外公車）自動退回 TDX 規劃並標示「TDX 規劃」，存成路線沿用既有格式（步行/捷運/機捷/公車任意順序）。上一版：自動規劃品質改進：候選生成改沿起點捷運線各站（含台北車站、新埔等中途站）本地粗篩轉乘公車（終點附近路線反查上車站牌座標，不再只依終點步行取前6條而漏掉813/藍18/918），站序依粗篩順序逐條查（配額用在有希望的候選、查不到就用已取得的組裝；內建站序只有站名無座標如652不再誤判已快取而組不出方案）；評分納入班次：查 /api/bus-schedule 班距（Frequencys 班距欄位不再被快取瘦身丟掉）與首末班，等車以班距/2估算、班次少與末班早（22:00前）明顯標示並降權，同站多方案合併等車；每次轉乘加等效分鐘懲罰（捷運轉公車+6、捷運內轉乘再+7），環狀線繞路不再排第一；候選卡顯示每方案班距/等車/末班到上車站（查不到才標查不到，不再一律「末班估算不可用」），候選改依評分取前5條；規劃查詢上限15→24、逐條查詢走既有快取/佇列/退避並顯示進度，拿掉不占用的 metro-all 查詢省配額。上一版：公車站名與起訖地標自動搜尋：公車段／備選方案上車站、下車站改可搜尋點選（輸入關鍵字即時列出該路線該方向站序、點選帶入站名與座標；未填路線或站序查無時以台北＋新北站牌清單搜尋，已填路線時站牌清單只列該路線經過的站；打字只本地過濾已快取清單、首次載入才查，走既有快取／佇列／配額；清單項目加大好點，保留手打、舊站名不清除）。路線起點／終點與自動規劃起訖欄位同樣可搜尋點選（本地捷運站＋已快取公車站牌即時列出，地標建議經 OpenStreetMap Nominatim、打字 debounce 與查詢快取不狂打），點選帶入名稱並存座標到方向設定檔（去回程各自保存、交換一併交換、存成路線一併保存），自動規劃優先用已存座標不必再轉座標，手打仍相容。上一版：備選方案與自動規劃三階段（依計畫書與預想圖）：①多路線公車段（同站牌，如新埔 813／藍18）：公車段可加「＋加入另一班」最多 4 個方案，先算前段抵達轉乘站＋步行＋緩衝＝最早可上車時刻，即時 ETA 早於此者排除（趕不上），趕得上的選最早抵達終點者串時間軸，其他方案以比較卡片列出（到家時間大字、步行分鐘、最早標籤、晚 X 分、趕不上明標）；②備選方案（不同站牌，如 918）：每方案各自路線／上車站／下車站／上車前多走／下車後多走分鐘（多走＝與路線步行段相比額外步行，同站牌填 0），依到家時間排序比較，末班各方案各自算、取最晚還能接上的，全部都過了才算今晚沒車，停在末班／還有車但接不上邏輯不變；資料模型統一為方案陣列，舊公車段自動遷移為單方案，既有路線開啟不壞；鎖定固定選中方案不跳、定位以選中方案站序判定、詳細路線圖逐方案分開看。③自動規劃＋每條路線起點／終點欄位：路線設定加起點／終點文字欄位（地標／路口，去回程各自保存、交換去回程一併交換；地圖點選先不做，UI 註明）；自動規劃面板輸入起訖地標、按「規劃」才查詢（OpenStreetMap Nominatim 轉座標＋代理 /api/bus-stations、/api/metro-all-stations 找附近站牌，代理新端點未部署時誠實降級提示、捷運直達仍可組），候選 2–4 條（捷運＋公車含多方案、純公車、捷運直達）顯示總時間／步行共幾分／末班估算，步行與車程為估算並明標，點「存成路線」存為一般路線可存多條、存入後可手動改步行分鐘；規劃查詢次數有上限並顯示進度，走既有快取／佇列／退避。查詢時機（只在開啟／切換／套用存檔／按更新、編輯不背景查）、當前路線 only、配額保護、年長者大方塊與既有版面不變。上一版：定位段落判定修復：步行段沒有座標連線，純幾何投影把還在步行往上車站的人吸進下一車輛段（距市政府站290公尺、車9分鐘後才發，卻顯示「在板南線上約1%」）。車輛段判定加時間與上車站距離兩道門：發車未到且距上車站>150公尺（精度差時>精度+100）歸前一段步行顯示「步行中・距上車站約X公尺」（沒步行段標「前往上車站」），投影還在上車站起點之前／剛起點且離站還遠不論時間都未上車，已在站附近但車未發標「在站附近」等車；已沿線遠離上車站往下車方向（提早搭上更早班次）照判已上車，公車長段走廊約略判定不變。下車後步行歸後一段步行不停在車段100%；轉乘步行補距下一上車站剩餘距離。開頭步行走得快不把鎖定第一班車往前拉、走得慢照常往後修正，鎖定實際進度修正／完成%標記／每畫面標記不變。上一版：飛機段修復：航班日期（與出發／抵達機場代碼）變更時，上方「列出航班」按鈕文字即時同步新條件、舊清單清除改顯示提示，避免誤點舊日期航班；只同步清單區、不搶編輯焦點、不自動查詢（維持點按鈕才查）。航班日期框超出卡片邊線修正：date/time input 拿掉 iOS Safari 原生外觀並鎖 width/min-width/max-width，設定格線欄改 minmax(0,1fr)，查詢列時間框一併處理。上一版：航班清單加定期班表：/api/flights 即時資訊（FIDS，只列近日）查無時，代理 fallback 查 TDX 定期班表列出未來日期表訂航班，每班標「表訂班表」（無航廈／登機門，表訂時間），即時航班標「即時」；清單下方依來源說明，表訂班表提示出發前一天起按「更新」查即時狀態；查無訊息改為即時資訊與定期班表都查無。點選帶入、只在點按鈕查詢不變。上一版：飛機段可依日期＋起訖機場點選航班（依預想圖）：編輯飛機段先選日期與起訖機場代碼，點「列出航班」經代理新端點 /api/flights 查台灣機場 FIDS 列出當日該航線航班（航班號碼、表訂起訖、狀態），點一班自動帶入航班號碼／起訖／表訂時間並種入狀態快取；查無該日期航班（FIDS 只列近日、日期太遠）、起訖都非台灣機場或代理端點未部署時誠實標示並提示改填航班號碼。代理 worker.js 同步新增 /api/flights（與 /api/flight 共用 FIDS 快取），待部署。上一版：新增飛機路段（依預想圖）：路線組合加「飛機」方塊，種類列與序列改一列四個換行（七種排 4+3，維持年長者大方塊）；輸入航班號碼＋日期，按「更新」才查詢即時狀態並快取 3 分鐘——台灣機場起訖航班經代理查 TDX 航空 FIDS（起訖、表訂／預計／實際起降、航廈、登機門、準時／延誤／取消），代理航班端點未部署或查不到時退公開航線資料（adsbdb）帶入起訖機場、時間以表訂標示估算，不假裝即時。飛機段像自選車次固定班次串進時間軸：前段倒推最晚出門（含提前報到緩衝，預設 90 分），後段依預計抵達＋出關緩衝（預設 45 分）順推；詳細面板顯示航班狀態一列。上一版：結論卡頂列改更新靠左、去程／回程置中、設定齒輪獨立圓形按鈕靠右；結論卡背景換預想圖的深藍漸層＋弧形光紋＋玻璃描邊（淺／深模式同風格）。上一版：路線組合方塊加大（依預想圖，年長者友善）：種類列與路線序列改六欄格線，一列剛好六個、欄寬隨螢幕伸縮；方塊高 62→90px、字 12.5→16.5px、圖示 18→25px，序列方塊同步加大（編號徽章與 × 觸控區一併放大），窄螢幕仍六個一列、只微縮字級。上一版：存檔 chip 只顯示名稱（方向／時間小字拿掉，完整摘要留在 title）；下方末班車卡片（按鈕＋面板）移除，末班改由設定存檔（如「末班車」存檔）一鍵套用，主畫面文字不再指向已移除的面板，末班計算與停在末班資訊的邏輯不變。上一版：進階設定併進路線設定（依預想圖）：拿掉獨立進階摺疊區，路線設定同卡分兩區——① 路線組合（拖拉方塊＋每段明細）② 進階設定（安全緩衝滑桿，id 不變、去回程各自保存照舊），儲存的路線接在下方；收折列副標改顯示段數與安全緩衝分鐘。上一版：版面再優化（依預想圖）：去程／回程縮小與齒輪、更新同一排收進結論卡右上，查詢設定面板改在結論卡下方展開；結論卡改深色底＋更大字突顯主要資訊，其他控制退後（路線 chips 淡化、控制縮小半透明）。新增路線內設定存檔：路線 chips 下方小排淡色 chips，命名保存目前方向＋順推／反推＋日別＋時間＋安全緩衝（如末班車／首班車），點選一鍵套用、× 兩段確認刪除、同名覆寫，每條路線各自保存（複製路線一併複製）。上一版：版面優化（依預想圖）：結論卡副行拿掉與時間軸第一列重複的出門時間，只留總旅程／等候；接下來幾班（順推／沒車／反推提早一班）改為只突出「出門 → 抵達」大字，各段班次時間降為下方小字。上一版：即時到站列與鎖定列合併成一列（依預想圖）：左邊即時狀態，右邊定位／鎖定兩個小圖示按鈕，第一次使用帶小字標籤、用過後各自只剩圖示（紀錄存這台裝置）；定位明細與鎖定狀態改為啟用時才出現一行，平常不再佔兩列。上一版：排版重排（依預想圖）：主畫面順序改為路線 chips → 去回程列（右邊齒輪）→ 結論卡 → 時間軸；查詢設定（順推／反推、平日／假日、時間）收進齒輪點開展開，摘要顯示在面板標題列、齒輪 aria-label 帶目前條件，展開偏好照舊記住；主畫面交換按鈕拿掉，收進查詢設定底部「⇄ 交換去回程」。上一版：查詢時機改版：只有開啟／切換路線／去回程或按「更新」才查詢即時資料，編輯路段、開末班／詳細面板、開定位、背景清單過期都不再偷抓吃配額（過期清單／時刻表先用舊的，按更新才刷新；編輯後橫幅提示按更新查詢）；按更新正值配額節流／退避而排定等候期間，主畫面顯示醒目橫幅「配額等候中，HH:MM 自動更新（約 N 秒後）」即時倒數，明說不用再按、不是程式壞掉。上一版：完整檢查更新流程：設定時間後按「更新」若正值 TDX 節流／退避，不再默默沒反應——排定在可更新時間自動重抓，按鈕與狀態列標示時間；按更新先套用時間欄已設定的時間（就算 input 事件漏掉也生效），更新完成／已是最新／失敗都在按鈕短暫標示；靜態清單背景重試加 60 秒節流、不再吃掉即時 ETA 配額，手動更新則可立即重試未新鮮的時刻表／班表。上一版：回程同方向已存資料修復：回程車輛段與去程逐段同順序同上下車站時，開啟自動把回程反轉為回程方向（保留回程查詢時間設定）並在畫面說明，不再查到去程方向跳隔天首班。上一版：新訪客首次開啟給全新空白頁面：不預載常用路線或任何人的路線，路線清單空白、引導新增第一條（新路線先只有一段步行）；已有儲存路線／舊版設定遷移不受影響，空白頁面不抓即時資料。小工具同樣顯示尚未新增路線。上一版：鎖定後依定位實際進度修正時間點：已走完段標實際約時間、目前段由完成%推實際發車、後續段與預計抵達順移重算（高鐵／台鐵不提早於計畫班次），計畫時間小字對照；修正值與各段實際發車存進鎖定，下車步行／定位中斷／重開不跳回計畫。上一版：鎖定後依定位修正時間點。本版新增機捷獨立路段種類（桃園捷運 TYMC A線）：拖拉方塊「機捷」、站點點選、直達／普通車分別配班與車程、末班、詳細路線圖標直達停靠站、定位座標；時刻表以 operator=TYMC 查詢，代理未更新前以首末班＋15分班距估算並標示
+        var APP_VERSION = "2026.12.21.2"; // 已在車上補鎖（依預想圖）：詳細路線圖（公車／捷運／機捷）加你的定位，路線軸只一個藍色定位點落在兩站之間依 GPS 進度、標籤「你現在在這裡・在652上」，你搭的車牌藍底「你搭的車 ○○○」、其他車維持橘色，已過上車站標「已上車」、下一站標「下一站」；GPS 沿站序移動判定已在車上且尚未鎖定時，主畫面與詳細圖出現藍色列「你在652上・下一站○○・預計約HH:MM到○○」＋「鎖定這台車」，按了以目前位置往回推上車、往後推下車與後續段鎖成進行中行程，計畫時間已過也能補鎖不用改時間，之後沿用既有鎖定（GPS 修正、ETA、持久化、更新靠右、重開保留）；在家靜止／步行往上車站不誤判，即時資料仍只按更新查、GPS 本機比對不上傳。上一版：修即時公車被安全緩衝排除（使用者截圖：6 分鐘後的車沒列出）：順推時即時 ETA 在抵達上車站之後、安全緩衝之內到的車改選這班並標「這班比較趕」、等車照實算，不再跳下一班班距估算；ETA 早於抵達上車站仍排除，班距估算／首末班／反推／末班邏輯不變。上一版：路線序列方塊放大（使用者：按鈕太小很容易按到×）：序列方塊 52→64px 與路段組合方塊同高、字放大，編號與 × 改右上／左上角落小圓徽章與圖示分開，點方塊本體展開設定，按 ×（或 Delete 鍵）先跳確認（第幾段＋摘要，確定移除／取消）防誤刪，拖出移除不變。上一版：路線設定存檔預設都有「現在」跟「末班車」兩個選項：每條路線（既有／新建／自動規劃存的）缺的自動補上、已有同名存檔不覆蓋，補過就記住（刪掉不會自己長回來）；「現在」＝目前時間出發、「末班車」＝直接看今晚末班接駁（最晚出門／抵達，末班已過停在末班資訊不跳首班），都套目前去程／回程方向、點了直接套用查詢，緩衝沿用目前設定。上一版：修小地圖沒跳出來（652 內建站序只有站名無座標，選站預覽只有文字）：點站名時若站無座標，向代理 /api/bus-stops 抓該路線站序座標補上（走既有快取／佇列／節流、失敗 60 秒內不重打，只在使用者點站時查），補到後小地圖與清單距離／推薦顯示，抓不到在預覽顯示原因小字；本機站牌清單有座標先即時顯示。上一版：移除「上車前多走／下車後多走」欄位（使用者：站牌都在同一個地方、918 也在隔壁，沒必要）：進階不再顯示兩欄、摘要與說明不再提多走，計算一律視為 0，既有存值載入時忽略不報錯。上一版：公車方案排版再優化：上車多走／下車多走改白話「上車前多走（分）」「下車後多走（分）」並收進進階（非 0 摘要提示多走分鐘）；標籤欄縮窄、路線欄縮短與方向同列、上下車間距緊縮、進階列變矮；備選方案預設摺疊確實生效（路段收起／切換路線時清除方案展開記憶，重新打開回到主要展開、備選摺疊）。上一版：公車方案編輯排版優化：標籤改短（路線／上車／下車）與欄位同列、方向合併一行下拉（自動小字）、主要方案預設展開／備選摺疊成一行摘要點開編輯、刪除鈕縮小、說明精簡。上一版：按鈕改名「複製去程」（使用者：直接寫複製去程更簡單明瞭），確認框標題「複製去程到回程？」／確定鈕「確定複製」，說明（回程將被去程反向取代）保留。上一版：「回程照去程反向」（按鈕／確認框標題／確定鈕，說明保留）；路線設定下方排版緊縮：路線序列框與方塊變矮（min-height 80→64、方塊 64→52px）、進階設定卡 summary 改一行（副標 inline、高度約減半）、管理按鈕改 3+2 格線（複製／回程照去程反向／新增一列，刪除／重置目前方向並排一列，不再全寬兩大列），按鈕高度 44px 年長者仍好點。上一版：修路線設定排版（使用者截圖回程）：回程起訖空白改從去程反向回填（座標互換）或路段推定，通用字（起點／終點）視同未填，摘要顯示實際起訖、已填預設摺疊一行；摘要列 display:flex 蓋掉 hidden 導致永遠顯示已修，移除與摘要重複的「從哪到哪」標題；路段組合方塊由巨大直排字一列四個改回橫排字一列六個（七種 6+1，高度 90→64px、圖示 25→21px，序列方塊同步）。上一版：路線設定管理區加「以去程複製回程」按鈕（去程／回程檢視都能按）：確認框明示回程現有設定將被去程反向取代，確定後回程＝去程反向（路段反序、起訖互換、公車方向翻轉上下車互換），並標記 backAuto 之後跟隨去程同步、手改回程解除。上一版：鎖定後「更新」靠右（鎖定隱藏齒輪／去回程後更新被 grid auto-placement 塞進第一欄，明確放回第三欄靠右）；新建路線回程自動複製去程反向（組去程時回程同步反向重生：路段反序、起訖互換、公車方向翻轉上下車互換、起訖地點互換，自動規劃存路線一致），手改回程後解除同步不覆蓋。上一版：修出發前在家被判在車上：提早上車例外加時間合理性門（以完成%推算上車時刻，提早超過班距級距／前段尚未完成就不算已上車），人在終點端且尚未到上車時間改判「尚未出發」標記回起點，不再顯示在車上約99%；鎖定後保留「更新」按鈕可查即時資料（只隱藏去回程／齒輪／chips 等）；結論卡頂列更新與齒輪對調（齒輪靠左、更新靠右）。上一版：路線設定區塊緊縮（使用者：區塊太大了）：自動規劃／自己組路段大卡縮小（高度約減半、副標一行）；「從哪到哪」欄位間距與高度緊縮、標籤改短（起點／終點，搜尋提示放 placeholder）、刪說明文字與重複的目前編輯藍框，起訖已填時摺疊成一行摘要（起訖・路線名稱）點編輯展開；舊路線起訖未存時以路段推定回填顯示並存檔（截圖公司-新埔-家起訖空白）。上一版：選站牌更直覺（使用者選兩個都加）：站牌清單每站顯示離錨點（上車站離上一段終點／下車站離目的地）距離與步行分鐘、最近站標「推薦」；點站名先小地圖預覽（OpenStreetMap 圖磚自繪，站牌＋錨點雙標記，免金鑰、載入失敗只剩文字），按「選這站」大按鈕才帶入，再點其他站切換預覽，取消／打字／Esc 清預覽。上一版：文案分清楚「到站」：步行段改「HH:MM 到○○站」（實際站名）、公車方案卡改「HH:MM 上車」，詳細路線圖欄位改「車到站」。上一版：新增路線欄位重排（依預想圖）：設定由上而下＝自動規劃／自己組路段並列入口（自動規劃標最簡單）→「從哪到哪」起點／終點／路線名稱（名稱預設自動起點-終點、手改不覆蓋）→路段組合＋每段明細→進階設定摺疊（安全緩衝）→複製／刪除管理區；起訖共用（規劃面板開啟直接帶入路線起訖、設定改起訖同步規劃欄並觸發公車上下車推定）；公車段欄位改路線號碼→上車站→下車站，方向自動小字可點改、縣市自動不顯示（查無站序才出現），多走只在多方案出現並改白話，首末班摺進進階；步行段只剩分鐘（起訖自動顯示）；飛機細項摺疊只留航班號碼＋日期＋報到／出關緩衝；說明改一句話。上一版：修點選公車站點後上方欄位未立即變更：點選帶入後先把搜尋欄更新為新站名並失焦，避免 renderEditor 焦點還原把舊站名塞回欄位、重開清單（資料已變、欄位顯示舊站、「目前」標在新站）。站名以站序名稱統一（清單名與站序名同站不同寫法時存站序名）。上一版： // 公車上下車站自動接續上一段/下一段地點推定（離轉乘站與終點最近站牌，手動改過不覆蓋）、步行段起訖跟著接續地點更新、上下車搜尋點選改 pointerdown 直接帶入（iOS 擋失焦可能吃掉 click）並點欄位即開清單。上一版： // 公車方向標籤改終點站行政區（使用者：寫區才分辨得出來）：「往明日世界（五股區）」式標籤，行政區以終點站座標 Nominatim reverse（zoom=14）反查、localStorage 快取＋節流佇列（同一終點只查一次），不阻塞渲染（先顯示縣市、查到再更新），站名含區名直接用、652 往新莊（新莊區）／往內湖（內湖區），查不到 fallback 縣市。上一版：公車方向標籤加終點站所在縣市（使用者要求）：「往明日世界（新北市）」，縣市以終點站實際位置為準（站牌清單比對→站序座標落在臺北市界內外→站名行政區關鍵字），判斷不出用路線縣市欄位；方向下拉/詳細分頁/末班等一律加。上一版：公車方向只顯示往終點站（使用者：方向 0/1 看不出往哪邊）：方向下拉/詳細分頁/末班等一律「往○○○」，移除（方向 0/1）；站序未載入顯示「往（載入中…）」、查不到顯示「往（查不到終點站）」，有站序以最後一站補終點。上一版：點長按右上角 ✕ 刪除路線加確認（使用者要求）：跳確認顯示路線名稱，確定刪除／取消大按鈕，確定才刪、取消保留並收起浮起；長按拖拉不變。上一版：路線長按不再多一層選單：長按 chip 約500ms 直接浮起放大、右上角出現紅色 ✕，同一手勢左右拖拉排序，放開後 ✕ 保留 8 秒可點刪，點其他地方／短按其他路線／Esc 取消浮起；刪 active 切相鄰、只剩一條不出現 ✕；桌面右鍵同樣浮起＋✕。上一版：路線長按 bottom sheet 選單（拖移排序／刪除／取消＋刪除二次確認）。上一版：上方路線 chips 排序改直接長按拖曳（使用者嫌箭頭排序醜）：長按約500ms震動＋浮起放大後左右拖，其他 chips 即時讓位、拖到邊緣自動捲動、放開落位存 routeStore.routes 陣列順序（重開保留、新增在最後、刪除不影響、active 不變）；短按切換不變，按住先橫移＝捲動 chips 列取消長按不誤觸，pointer events 觸控/滑鼠通用，Alt+方向鍵可鍵盤排序。上一版：上方路線 chips 可移動順序（⇅排序/長按進排序模式、左右大按鈕移動、完成離開）。上一版：自動規劃砍掉 TDX 驗證層（使用者同意）：Google 候選直接顯示（Google 總時間排序、不標班距末班，標「存好後按更新看即時」）、直接存成路線（walk 合併、捷運/機捷對回內建、公車段用 Google 站名+座標+路線號、縣市先猜 Taipei 並標 cityGuess），規劃全程 TDX 查詢 0 次；存好的公車段按更新查即時/站序時，若猜的縣市查無或上下車站對不上，自動反查另一縣市站序修正縣市/方向/站名並存回（去回程一併），查不到維持既有誠實標示。Google 失敗才退 TDX 規劃並明說原因、深夜明早07:00、候選有效性檢查保留。上一版：修 Google 規劃被 TDX 配額吃掉：公車站序查無城市負快取不再每次重查、Google 公車驗證 memo 去重、依已快取站牌清單決定先查哪個城市、班表查詢遇配額等候不阻塞候選、驗證滿3條即停、退回 TDX 時狀態列明示 Google 失敗原因。上一版：修純步行假路線：候選必須含 transit 段、單段步行>60分或步行佔比異常丟棄、存路線前驗證段數與車輛段、深夜 Google 無班次改以明早07:00班次規劃並標示、已存純步行且起訖>3公里顯示可能存壞警示。上一版：自動規劃接 Google Routes：按「規劃」先問代理 /api/google-routes（金鑰只在代理 secret）組候選含備選，捷運段對回內建線/站、機捷對回 A 線、公車段以 TDX 站序反查縣市/方向/上下車站，班距/末班仍查 TDX 班表補上，評分沿用轉乘懲罰＋班次少/末班早降權，候選卡標示「Google 規劃」；Google 未設定/失敗/路線解析不了（台鐵段、雙北外公車）自動退回 TDX 規劃並標示「TDX 規劃」，存成路線沿用既有格式（步行/捷運/機捷/公車任意順序）。上一版：自動規劃品質改進：候選生成改沿起點捷運線各站（含台北車站、新埔等中途站）本地粗篩轉乘公車（終點附近路線反查上車站牌座標，不再只依終點步行取前6條而漏掉813/藍18/918），站序依粗篩順序逐條查（配額用在有希望的候選、查不到就用已取得的組裝；內建站序只有站名無座標如652不再誤判已快取而組不出方案）；評分納入班次：查 /api/bus-schedule 班距（Frequencys 班距欄位不再被快取瘦身丟掉）與首末班，等車以班距/2估算、班次少與末班早（22:00前）明顯標示並降權，同站多方案合併等車；每次轉乘加等效分鐘懲罰（捷運轉公車+6、捷運內轉乘再+7），環狀線繞路不再排第一；候選卡顯示每方案班距/等車/末班到上車站（查不到才標查不到，不再一律「末班估算不可用」），候選改依評分取前5條；規劃查詢上限15→24、逐條查詢走既有快取/佇列/退避並顯示進度，拿掉不占用的 metro-all 查詢省配額。上一版：公車站名與起訖地標自動搜尋：公車段／備選方案上車站、下車站改可搜尋點選（輸入關鍵字即時列出該路線該方向站序、點選帶入站名與座標；未填路線或站序查無時以台北＋新北站牌清單搜尋，已填路線時站牌清單只列該路線經過的站；打字只本地過濾已快取清單、首次載入才查，走既有快取／佇列／配額；清單項目加大好點，保留手打、舊站名不清除）。路線起點／終點與自動規劃起訖欄位同樣可搜尋點選（本地捷運站＋已快取公車站牌即時列出，地標建議經 OpenStreetMap Nominatim、打字 debounce 與查詢快取不狂打），點選帶入名稱並存座標到方向設定檔（去回程各自保存、交換一併交換、存成路線一併保存），自動規劃優先用已存座標不必再轉座標，手打仍相容。上一版：備選方案與自動規劃三階段（依計畫書與預想圖）：①多路線公車段（同站牌，如新埔 813／藍18）：公車段可加「＋加入另一班」最多 4 個方案，先算前段抵達轉乘站＋步行＋緩衝＝最早可上車時刻，即時 ETA 早於此者排除（趕不上），趕得上的選最早抵達終點者串時間軸，其他方案以比較卡片列出（到家時間大字、步行分鐘、最早標籤、晚 X 分、趕不上明標）；②備選方案（不同站牌，如 918）：每方案各自路線／上車站／下車站／上車前多走／下車後多走分鐘（多走＝與路線步行段相比額外步行，同站牌填 0），依到家時間排序比較，末班各方案各自算、取最晚還能接上的，全部都過了才算今晚沒車，停在末班／還有車但接不上邏輯不變；資料模型統一為方案陣列，舊公車段自動遷移為單方案，既有路線開啟不壞；鎖定固定選中方案不跳、定位以選中方案站序判定、詳細路線圖逐方案分開看。③自動規劃＋每條路線起點／終點欄位：路線設定加起點／終點文字欄位（地標／路口，去回程各自保存、交換去回程一併交換；地圖點選先不做，UI 註明）；自動規劃面板輸入起訖地標、按「規劃」才查詢（OpenStreetMap Nominatim 轉座標＋代理 /api/bus-stations、/api/metro-all-stations 找附近站牌，代理新端點未部署時誠實降級提示、捷運直達仍可組），候選 2–4 條（捷運＋公車含多方案、純公車、捷運直達）顯示總時間／步行共幾分／末班估算，步行與車程為估算並明標，點「存成路線」存為一般路線可存多條、存入後可手動改步行分鐘；規劃查詢次數有上限並顯示進度，走既有快取／佇列／退避。查詢時機（只在開啟／切換／套用存檔／按更新、編輯不背景查）、當前路線 only、配額保護、年長者大方塊與既有版面不變。上一版：定位段落判定修復：步行段沒有座標連線，純幾何投影把還在步行往上車站的人吸進下一車輛段（距市政府站290公尺、車9分鐘後才發，卻顯示「在板南線上約1%」）。車輛段判定加時間與上車站距離兩道門：發車未到且距上車站>150公尺（精度差時>精度+100）歸前一段步行顯示「步行中・距上車站約X公尺」（沒步行段標「前往上車站」），投影還在上車站起點之前／剛起點且離站還遠不論時間都未上車，已在站附近但車未發標「在站附近」等車；已沿線遠離上車站往下車方向（提早搭上更早班次）照判已上車，公車長段走廊約略判定不變。下車後步行歸後一段步行不停在車段100%；轉乘步行補距下一上車站剩餘距離。開頭步行走得快不把鎖定第一班車往前拉、走得慢照常往後修正，鎖定實際進度修正／完成%標記／每畫面標記不變。上一版：飛機段修復：航班日期（與出發／抵達機場代碼）變更時，上方「列出航班」按鈕文字即時同步新條件、舊清單清除改顯示提示，避免誤點舊日期航班；只同步清單區、不搶編輯焦點、不自動查詢（維持點按鈕才查）。航班日期框超出卡片邊線修正：date/time input 拿掉 iOS Safari 原生外觀並鎖 width/min-width/max-width，設定格線欄改 minmax(0,1fr)，查詢列時間框一併處理。上一版：航班清單加定期班表：/api/flights 即時資訊（FIDS，只列近日）查無時，代理 fallback 查 TDX 定期班表列出未來日期表訂航班，每班標「表訂班表」（無航廈／登機門，表訂時間），即時航班標「即時」；清單下方依來源說明，表訂班表提示出發前一天起按「更新」查即時狀態；查無訊息改為即時資訊與定期班表都查無。點選帶入、只在點按鈕查詢不變。上一版：飛機段可依日期＋起訖機場點選航班（依預想圖）：編輯飛機段先選日期與起訖機場代碼，點「列出航班」經代理新端點 /api/flights 查台灣機場 FIDS 列出當日該航線航班（航班號碼、表訂起訖、狀態），點一班自動帶入航班號碼／起訖／表訂時間並種入狀態快取；查無該日期航班（FIDS 只列近日、日期太遠）、起訖都非台灣機場或代理端點未部署時誠實標示並提示改填航班號碼。代理 worker.js 同步新增 /api/flights（與 /api/flight 共用 FIDS 快取），待部署。上一版：新增飛機路段（依預想圖）：路線組合加「飛機」方塊，種類列與序列改一列四個換行（七種排 4+3，維持年長者大方塊）；輸入航班號碼＋日期，按「更新」才查詢即時狀態並快取 3 分鐘——台灣機場起訖航班經代理查 TDX 航空 FIDS（起訖、表訂／預計／實際起降、航廈、登機門、準時／延誤／取消），代理航班端點未部署或查不到時退公開航線資料（adsbdb）帶入起訖機場、時間以表訂標示估算，不假裝即時。飛機段像自選車次固定班次串進時間軸：前段倒推最晚出門（含提前報到緩衝，預設 90 分），後段依預計抵達＋出關緩衝（預設 45 分）順推；詳細面板顯示航班狀態一列。上一版：結論卡頂列改更新靠左、去程／回程置中、設定齒輪獨立圓形按鈕靠右；結論卡背景換預想圖的深藍漸層＋弧形光紋＋玻璃描邊（淺／深模式同風格）。上一版：路線組合方塊加大（依預想圖，年長者友善）：種類列與路線序列改六欄格線，一列剛好六個、欄寬隨螢幕伸縮；方塊高 62→90px、字 12.5→16.5px、圖示 18→25px，序列方塊同步加大（編號徽章與 × 觸控區一併放大），窄螢幕仍六個一列、只微縮字級。上一版：存檔 chip 只顯示名稱（方向／時間小字拿掉，完整摘要留在 title）；下方末班車卡片（按鈕＋面板）移除，末班改由設定存檔（如「末班車」存檔）一鍵套用，主畫面文字不再指向已移除的面板，末班計算與停在末班資訊的邏輯不變。上一版：進階設定併進路線設定（依預想圖）：拿掉獨立進階摺疊區，路線設定同卡分兩區——① 路線組合（拖拉方塊＋每段明細）② 進階設定（安全緩衝滑桿，id 不變、去回程各自保存照舊），儲存的路線接在下方；收折列副標改顯示段數與安全緩衝分鐘。上一版：版面再優化（依預想圖）：去程／回程縮小與齒輪、更新同一排收進結論卡右上，查詢設定面板改在結論卡下方展開；結論卡改深色底＋更大字突顯主要資訊，其他控制退後（路線 chips 淡化、控制縮小半透明）。新增路線內設定存檔：路線 chips 下方小排淡色 chips，命名保存目前方向＋順推／反推＋日別＋時間＋安全緩衝（如末班車／首班車），點選一鍵套用、× 兩段確認刪除、同名覆寫，每條路線各自保存（複製路線一併複製）。上一版：版面優化（依預想圖）：結論卡副行拿掉與時間軸第一列重複的出門時間，只留總旅程／等候；接下來幾班（順推／沒車／反推提早一班）改為只突出「出門 → 抵達」大字，各段班次時間降為下方小字。上一版：即時到站列與鎖定列合併成一列（依預想圖）：左邊即時狀態，右邊定位／鎖定兩個小圖示按鈕，第一次使用帶小字標籤、用過後各自只剩圖示（紀錄存這台裝置）；定位明細與鎖定狀態改為啟用時才出現一行，平常不再佔兩列。上一版：排版重排（依預想圖）：主畫面順序改為路線 chips → 去回程列（右邊齒輪）→ 結論卡 → 時間軸；查詢設定（順推／反推、平日／假日、時間）收進齒輪點開展開，摘要顯示在面板標題列、齒輪 aria-label 帶目前條件，展開偏好照舊記住；主畫面交換按鈕拿掉，收進查詢設定底部「⇄ 交換去回程」。上一版：查詢時機改版：只有開啟／切換路線／去回程或按「更新」才查詢即時資料，編輯路段、開末班／詳細面板、開定位、背景清單過期都不再偷抓吃配額（過期清單／時刻表先用舊的，按更新才刷新；編輯後橫幅提示按更新查詢）；按更新正值配額節流／退避而排定等候期間，主畫面顯示醒目橫幅「配額等候中，HH:MM 自動更新（約 N 秒後）」即時倒數，明說不用再按、不是程式壞掉。上一版：完整檢查更新流程：設定時間後按「更新」若正值 TDX 節流／退避，不再默默沒反應——排定在可更新時間自動重抓，按鈕與狀態列標示時間；按更新先套用時間欄已設定的時間（就算 input 事件漏掉也生效），更新完成／已是最新／失敗都在按鈕短暫標示；靜態清單背景重試加 60 秒節流、不再吃掉即時 ETA 配額，手動更新則可立即重試未新鮮的時刻表／班表。上一版：回程同方向已存資料修復：回程車輛段與去程逐段同順序同上下車站時，開啟自動把回程反轉為回程方向（保留回程查詢時間設定）並在畫面說明，不再查到去程方向跳隔天首班。上一版：新訪客首次開啟給全新空白頁面：不預載常用路線或任何人的路線，路線清單空白、引導新增第一條（新路線先只有一段步行）；已有儲存路線／舊版設定遷移不受影響，空白頁面不抓即時資料。小工具同樣顯示尚未新增路線。上一版：鎖定後依定位實際進度修正時間點：已走完段標實際約時間、目前段由完成%推實際發車、後續段與預計抵達順移重算（高鐵／台鐵不提早於計畫班次），計畫時間小字對照；修正值與各段實際發車存進鎖定，下車步行／定位中斷／重開不跳回計畫。上一版：鎖定後依定位修正時間點。本版新增機捷獨立路段種類（桃園捷運 TYMC A線）：拖拉方塊「機捷」、站點點選、直達／普通車分別配班與車程、末班、詳細路線圖標直達停靠站、定位座標；時刻表以 operator=TYMC 查詢，代理未更新前以首末班＋15分班距估算並標示
         var IS_WIDGET =
           document.documentElement.dataset.hatchView === "widget";
         var MRT_FIRST = 6 * 60;
@@ -11162,7 +11251,7 @@
            來自 TDX 站序；把使用者位置投影到整條路線的站點連線上，
            判斷目前在哪一段、距最近站多遠。 */
         var geo = { on: false, watchId: null, pos: null, error: "",
-          lastRenderAt: 0, lastRenderPos: null };
+          lastRenderAt: 0, lastRenderPos: null, hist: [] };
         /* 鎖定這條路線：使用者已在車上時，把目前顯示的這班接駁
            快照下來固定住——按「更新」或時間流逝都不重新配班、
            不跳到下一班，定位標記沿這條鎖定路線移動；解除鎖定
@@ -11242,7 +11331,7 @@
               var c = MRT_COORDS[code];
               if (c) {
                 pts.push({ name: stationLabel(names[code] || code),
-                  lat: c.lat, lon: c.lon });
+                  code: code, lat: c.lat, lon: c.lon });
               }
             });
           } else if (seg.type === "bus") {
@@ -11260,6 +11349,7 @@
                 if (typeof st.lat === "number" &&
                     typeof st.lon === "number") {
                   pts.push({ name: prettyStopName(st.name),
+                    seq: typeof st.seq === "number" ? st.seq : null,
                     lat: st.lat, lon: st.lon });
                 }
               });
@@ -11695,6 +11785,7 @@
             /* 未開啟定位時不佔版面，說明在按鈕 title 與資料說明 */
             text.hidden = true;
             text.innerHTML = "";
+            renderOnboardBar();
             return;
           } else if (geo.error && !geo.pos) {
             l1 = geo.error;
@@ -11758,6 +11849,7 @@
           text.hidden = false;
           text.innerHTML = "<b>" + l1 + "</b>" +
             (l2 ? " · " + l2 : "");
+          renderOnboardBar();
         }
         /* 人已在路上＝已上車，或已出門步行／前往上車站／在
            上車站等車（計畫出門時間已到）；不是還沒出門，
@@ -11775,6 +11867,412 @@
           if (loc.planLeaveBy !== null &&
               loc.posFrame < loc.planLeaveBy - 2) return null;
           return loc;
+        }
+        /* ---------- 已在車上補鎖（一個定位點＋鎖定這台車） ----------
+           計畫時間已過、畫面跳到下一班時，人其實已在車上：
+           用 GPS 沿站序投影判斷在哪一段、下一站是哪站，
+           主畫面與詳細路線圖出現藍色列，按「鎖定這台車」
+           以目前位置往回推上車時間、往後推下車與後續段，
+           鎖成進行中行程（之後沿用既有鎖定行為）。
+           判定沿用既有已上車／尚未出發門檻，再加一道
+           「剛上車」證據：已過上車站沿線 120 公尺以上，
+           且（既有判定已上車，或 GPS 連續位置顯示沿站序
+           往下車方向移動達車速）才算在車上——在家靜止、
+           步行往上車站（方向相反、速度慢）都不誤判。
+           位置只在本機比對，不上傳；即時車輛資料只用
+           上次按「更新」抓到的快取認車牌，不另外查詢。 */
+        function projAlongPts(pts, cum, pos) {
+          var best = null;
+          for (var j = 0; j < pts.length - 1; j++) {
+            var pr = projectOnLink(pos, pts[j], pts[j + 1]);
+            if (!best || pr.dist < best.dist) {
+              best = { j: j, t: pr.t, tRaw: pr.tRaw,
+                dist: pr.dist, len: pr.len };
+            }
+          }
+          if (!best) return null;
+          best.along = cum[best.j] + best.t * best.len;
+          best.alongRaw = cum[best.j] + best.tRaw * best.len;
+          return best;
+        }
+        function segProjection(seg, pos) {
+          pos = pos || geo.pos;
+          if (!pos) return null;
+          var pts = segGeoPoints(seg);
+          if (pts.length < 2) return null;
+          var cum = [0];
+          for (var i = 1; i < pts.length; i++) {
+            cum.push(cum[i - 1] + haversineM(pts[i - 1], pts[i]));
+          }
+          var total = cum[cum.length - 1];
+          if (!(total > 0)) return null;
+          var best = projAlongPts(pts, cum, pos);
+          if (!best) return null;
+          var corridor = 800, approx = false;
+          if (best.len > 1500 && best.tRaw > 0.01 &&
+              best.tRaw < 0.99) {
+            corridor = Math.min(1800, Math.max(800, best.len * 0.25));
+            approx = best.dist > 800 && best.dist <= corridor;
+          }
+          var nextIdx = pts.length - 1;
+          for (var k = 0; k < pts.length; k++) {
+            if (cum[k] > best.along - 15) { nextIdx = k; break; }
+          }
+          var prevIdx = nextIdx - 1;
+          var gapFrac = prevIdx >= 0 &&
+              cum[nextIdx] > cum[prevIdx]
+            ? Math.min(1, Math.max(0,
+                (best.along - cum[prevIdx]) /
+                (cum[nextIdx] - cum[prevIdx])))
+            : 0;
+          return { pts: pts, cum: cum, total: total,
+            along: best.along, alongRaw: best.alongRaw,
+            frac: Math.min(1, Math.max(0, best.along / total)),
+            distRoute: best.dist, corridor: corridor,
+            approx: approx, far: best.dist > corridor,
+            beyondStart: best.j === 0 && best.tRaw < -0.02,
+            beyondEnd: best.j === pts.length - 2 &&
+              best.tRaw > 1.02,
+            prevIdx: prevIdx, nextIdx: nextIdx,
+            prevPt: prevIdx >= 0 ? pts[prevIdx] : null,
+            nextPt: pts[nextIdx], gapFrac: gapFrac,
+            boardDist: haversineM(pos, pts[0]) };
+        }
+        /* 沿站序移動證據：連續 GPS 位置在 8–100 秒內沿線
+           往下車方向前進 60 公尺以上且速度達 2.2 m/s
+           （約 8 km/h，步行達不到），或 GPS 回報速度
+           達 4 m/s。只用本機歷史位置，不上傳。 */
+        function movementAlong(seg, proj) {
+          if (geo.pos && typeof geo.pos.speed === "number" &&
+              geo.pos.speed >= 4) return true;
+          var hist = geo.hist || [];
+          if (hist.length < 2 || !geo.pos) return false;
+          /* 最近一段若明顯往上游（回上車站方向）移動，
+             是步行往站牌走，不是搭車往下車方向 */
+          for (var r = hist.length - 1; r >= 0; r--) {
+            var rdt = (geo.pos.at - hist[r].at) / 1000;
+            if (rdt < 4) continue;
+            if (rdt > 30) break;
+            var recent = projAlongPts(proj.pts, proj.cum, hist[r]);
+            if (recent && proj.along - recent.along < -30) {
+              return false;
+            }
+            break;
+          }
+          for (var i = 0; i < hist.length; i++) {
+            var hp = hist[i];
+            var dt = (geo.pos.at - hp.at) / 1000;
+            if (dt < 8 || dt > 100) continue;
+            var past = projAlongPts(proj.pts, proj.cum, hp);
+            if (!past || past.dist > proj.corridor + 100) continue;
+            var diff = proj.along - past.along;
+            if (diff >= 60 && diff / dt >= 2.2) return true;
+          }
+          return false;
+        }
+        function onboardModeLabel(seg) {
+          return seg.type === "bus" ? seg.route
+            : seg.type === "tym" ? "機捷"
+            : seg.lineName || "捷運";
+        }
+        function sameEffSeg(a, b) {
+          if (!a || !b || a.type !== b.type) return false;
+          if (a.type === "bus") {
+            return a.route === b.route &&
+              canonicalBusStopName(a.boardName) ===
+                canonicalBusStopName(b.boardName) &&
+              canonicalBusStopName(a.alightName) ===
+                canonicalBusStopName(b.alightName);
+          }
+          if (isMrtSeg(a)) {
+            return a.lineCode === b.lineCode &&
+              a.fromCode === b.fromCode && a.toCode === b.toCode;
+          }
+          return segBoardLabel(a) === segBoardLabel(b) &&
+            segAlightLabel(a) === segAlightLabel(b);
+        }
+        /* 你搭的那台車車牌：用上次更新的即時車輛快取，
+           車輛位置落在你所在站間（前一站～下一站），
+           有座標時取離你最近的；認不出就不標，不猜。 */
+        function minePlateForBus(seg, proj) {
+          var data = busVehiclesForDirection(seg, seg.direction);
+          if (!data.resolved.length) return null;
+          var idx = busStopIndices(seg, seg.direction);
+          var prevRow, nextRow;
+          if (proj.prevPt && typeof proj.prevPt.seq === "number" &&
+              proj.nextPt && typeof proj.nextPt.seq === "number") {
+            prevRow = proj.prevPt.seq - 1;
+            nextRow = proj.nextPt.seq - 1;
+          } else if (idx.boardIdx >= 0 && idx.alightIdx > idx.boardIdx) {
+            var est = idx.boardIdx + Math.min(
+              idx.alightIdx - idx.boardIdx,
+              Math.max(1, Math.ceil(
+                proj.frac * (idx.alightIdx - idx.boardIdx))));
+            nextRow = est; prevRow = est - 1;
+          } else return null;
+          var lo = Math.min(prevRow, nextRow);
+          var hi = Math.max(prevRow, nextRow);
+          var best = null;
+          data.resolved.forEach(function (r) {
+            if (r.index < lo || r.index > hi) return;
+            var v = r.vehicle;
+            if (!v.plate) return;
+            var score = Math.abs(r.index -
+              (prevRow + proj.gapFrac * (nextRow - prevRow)));
+            if (typeof v.lat === "number" &&
+                typeof v.lon === "number" && geo.pos) {
+              var d = haversineM(geo.pos, v);
+              if (d > 500) return;
+              score = d / 1000;
+            }
+            if (!best || score < best.score) {
+              best = { plate: v.plate, rowIdx: r.index, score: score };
+            }
+          });
+          return best;
+        }
+        /* 單一段的在車上判定：回傳 info（含 confirmed），
+           投影不在這段附近／已過下車站回 null。
+           confirmed 才出現藍色列與「你搭的車」；
+           未 confirmed 只在詳細圖標一個藍點「你現在在這裡」。 */
+        function onboardInfo(segIdx, effSeg, loc) {
+          if (!geo.on || !geo.pos || !effSeg) return null;
+          if (effSeg.type !== "bus" && !isMrtSeg(effSeg)) return null;
+          if ((geo.pos.accuracy || 0) > 1500) return null;
+          var proj = segProjection(effSeg);
+          if (!proj || proj.far || proj.beyondStart ||
+              proj.beyondEnd) return null;
+          var posDate = new Date(geo.pos.at || Date.now());
+          var posMin = posDate.getHours() * 60 +
+            posDate.getMinutes() + posDate.getSeconds() / 60;
+          var plan = geoPlanOption();
+          var planSg = plan && plan.segs[segIdx] ? plan.segs[segIdx]
+            : null;
+          var ride = planSg && sameEffSeg(planSg.seg, effSeg) &&
+              planSg.arr > planSg.dep
+            ? planSg.arr - planSg.dep : segRideEst(effSeg);
+          ride = Math.max(1, ride);
+          var impliedDep = posMin - proj.frac * ride;
+          var alightEta = impliedDep + ride;
+          var earlyAllow = effSeg.type === "bus" ? 25 : 15;
+          var planDep = planSg
+            ? alignTo(planSg.dep, posMin) : null;
+          /* 時間合理：推算上車不能比計畫班次早太多
+             （人在終點端／在家投影成高完成%），計畫是
+             很久以後（明天首班）時不拿它擋今晚的車 */
+          var timeOk = impliedDep <= posMin - 0.2 &&
+            alightEta >= posMin - 3 &&
+            (planDep === null || planDep - posMin > 180 ||
+              impliedDep >= planDep - earlyAllow - 10);
+          var locOnboard = !!(loc && loc.state === "onboard" &&
+            loc.segIdx === segIdx && planSg &&
+            sameEffSeg(planSg.seg, effSeg));
+          var lockedOnboard = false;
+          if (routeLock && routeLock.option.segs[segIdx] &&
+              sameEffSeg(routeLock.option.segs[segIdx].seg, effSeg)) {
+            var lockDep = alignTo(
+              routeLock.option.segs[segIdx].dep, posMin);
+            var lockArr = alignTo(
+              routeLock.option.segs[segIdx].arr, lockDep);
+            lockedOnboard = impliedDep >= lockDep - earlyAllow - 10 &&
+              posMin <= lockArr + 10;
+          }
+          var basic = proj.along >= 120 && proj.frac <= 0.985 &&
+            timeOk;
+          /* 既有判定已上車只在已沿線走遠時單獨成立；
+             剛上車區間（上車站後一兩站）靜止在家／在站牌
+             附近的投影長得一模一樣，必須有沿站序移動證據，
+             車一動藍色列就出現，不把在家判上車 */
+          var strongAlong = proj.along >= 600 &&
+            proj.boardDist >= 500 && proj.frac >= 0.08;
+          var confirmed = basic && (lockedOnboard ||
+            (locOnboard && strongAlong) ||
+            movementAlong(effSeg, proj));
+          /* 下一站：站序座標完整時取投影下一站；公車只剩
+             上下車兩點直線時依完成% 對站序估下一站 */
+          var nextStopName = proj.nextPt ? proj.nextPt.name : "";
+          if (effSeg.type === "bus" && proj.pts.length <= 2) {
+            var stops = busStopsFor(effSeg, effSeg.direction, true);
+            var idx = busStopIndices(effSeg, effSeg.direction);
+            if (idx.boardIdx >= 0 && idx.alightIdx > idx.boardIdx &&
+                stops.length) {
+              var estIdx = idx.boardIdx + Math.min(
+                idx.alightIdx - idx.boardIdx,
+                Math.max(1, Math.ceil(proj.frac *
+                  (idx.alightIdx - idx.boardIdx))));
+              if (stops[estIdx]) {
+                nextStopName = prettyStopName(stops[estIdx].name);
+              }
+            }
+          }
+          var plateInfo = confirmed && effSeg.type === "bus"
+            ? minePlateForBus(effSeg, proj) : null;
+          return { segIdx: segIdx, seg: effSeg, proj: proj,
+            frac: proj.frac, ride: ride, posMin: posMin,
+            impliedDep: impliedDep, alightEta: alightEta,
+            nextStopName: nextStopName,
+            plate: plateInfo ? plateInfo.plate : null,
+            plateRowIdx: plateInfo ? plateInfo.rowIdx : -1,
+            confirmed: confirmed };
+        }
+        var onboardCache = { key: "", value: null };
+        function onboardCandidate() {
+          if (routeLock || !geo.on || !geo.pos || IS_WIDGET ||
+              !hasRoutes()) return null;
+          var key = geo.pos.at + "|" +
+            geo.pos.lat.toFixed(5) + "," + geo.pos.lon.toFixed(5) +
+            "|" + lockSignature() + "|" +
+            (currentOption && currentOption.segs
+              ? currentOption.segs.map(function (sg) {
+                  return Math.round(sg.dep);
+                }).join(",") : "-");
+          if (onboardCache.key === key) return onboardCache.value;
+          var loc = geoLocate();
+          var found = [];
+          segments().forEach(function (seg, i) {
+            if (seg.type !== "bus" && !isMrtSeg(seg)) return;
+            var effs = seg.type === "bus"
+              ? busOptions(seg).map(function (opt, oi) {
+                  return busOptSeg(seg, opt, oi);
+                })
+              : [seg];
+            effs.forEach(function (eff) {
+              var info = onboardInfo(i, eff, loc);
+              if (info && info.confirmed) found.push(info);
+            });
+          });
+          found.sort(function (a, b) {
+            var aLoc = loc && a.segIdx === loc.segIdx ? 0 : 1;
+            var bLoc = loc && b.segIdx === loc.segIdx ? 0 : 1;
+            if (aLoc !== bLoc) return aLoc - bLoc;
+            return a.proj.distRoute - b.proj.distRoute;
+          });
+          onboardCache = { key: key,
+            value: found.length ? found[0] : null };
+          return onboardCache.value;
+        }
+        function onboardBarHtml(info, inDetail) {
+          var seg = info.seg;
+          var icon = seg.type === "bus" ? BUS_ICON_SVG : TRAIN_ICON_SVG;
+          return '<span class="ob-icon" aria-hidden="true">' + icon +
+            '</span><span class="ob-text"><b>你在' +
+            esc(onboardModeLabel(seg)) + "上・下一站" +
+            esc(info.nextStopName) + "</b><span>預計約 " +
+            fmt(info.alightEta) + " 到" +
+            esc(segAlightLabel(seg)) + '</span></span>' +
+            '<button type="button" class="ob-lock" ' +
+            'data-lock-onboard="1" aria-label="鎖定這台車">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+            "鎖定這台車</button>";
+        }
+        function renderOnboardBar() {
+          var bar = $("onboardBar");
+          if (!bar) return;
+          var cand = null;
+          try { cand = onboardCandidate(); } catch (e) { cand = null; }
+          if (!cand) {
+            bar.hidden = true;
+            bar.innerHTML = "";
+            return;
+          }
+          bar.innerHTML = onboardBarHtml(cand, false);
+          bar.hidden = false;
+        }
+        /* 詳細路線圖正在看的這段：你的定位 info
+           （confirmed＝已在車上，未 confirmed 只標位置） */
+        function detailHereInfo(seg) {
+          if (!geo.on || !geo.pos || IS_WIDGET) return null;
+          var segIdx = -1;
+          segments().forEach(function (s, i) {
+            if (s.id === (seg._parentSegId || seg.id)) segIdx = i;
+          });
+          if (segIdx < 0) return null;
+          try {
+            return onboardInfo(segIdx, seg, geoLocate());
+          } catch (e) { return null; }
+        }
+        function detailHereHtml(info, seg) {
+          var label = info.confirmed
+            ? "你現在在這裡・在" + onboardModeLabel(seg) + "上"
+            : "你現在在這裡";
+          return '<li class="dhere" style="--here-frac:' +
+            info.proj.gapFrac.toFixed(3) + '" aria-label="' +
+            esc(label) + '"><span class="dhere-label">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' +
+            esc(label) + '</span><span class="dhere-dot" ' +
+            'aria-hidden="true"></span></li>';
+        }
+        /* 把定位 info 對到詳細圖站列：算前一站／下一站列號，
+           已上車站標「已上車」、下一站標「下一站」、
+           你搭的車車牌改藍底（其他車維持橘色） */
+        function applyHereToRows(rows, info, seg) {
+          var boardRow = -1, alightRow = -1;
+          rows.forEach(function (row, i) {
+            if (row.isBoard) boardRow = i;
+            if (row.isAlight) alightRow = i;
+          });
+          var proj = info.proj, prevRow = -1, nextRow = -1;
+          function rowByPt(pt) {
+            if (!pt) return -1;
+            if (seg.type === "bus" && typeof pt.seq === "number") {
+              return pt.seq - 1;
+            }
+            for (var i = 0; i < rows.length; i++) {
+              if (pt.code && rows[i].code === pt.code) return i;
+              if (canonicalBusStopName(rows[i].name) ===
+                  canonicalBusStopName(pt.name)) return i;
+            }
+            return -1;
+          }
+          prevRow = rowByPt(proj.prevPt);
+          nextRow = rowByPt(proj.nextPt);
+          if ((prevRow < 0 || nextRow < 0 || nextRow - prevRow > 1) &&
+              boardRow >= 0 && alightRow > boardRow) {
+            /* 站序座標不完整（只剩上下車直線）：依完成%
+               估所在站間，標記落在估計的兩站之間 */
+            nextRow = boardRow + Math.min(alightRow - boardRow,
+              Math.max(1, Math.ceil(info.frac *
+                (alightRow - boardRow))));
+            prevRow = nextRow - 1;
+          }
+          if (nextRow < 0) nextRow = alightRow;
+          if (prevRow < 0) prevRow = Math.max(-1, nextRow - 1);
+          info.prevRowIdx = prevRow;
+          info.nextRowIdx = nextRow;
+          info.markerAfterIdx = Math.min(prevRow, nextRow);
+          if (rows[nextRow]) {
+            info.nextStopName = prettyStopName(rows[nextRow].name);
+          }
+          if (!info.confirmed) return info;
+          if (boardRow >= 0) rows[boardRow].boardedPill = true;
+          if (nextRow >= 0 && nextRow !== boardRow) {
+            rows[nextRow].nextStopPill = true;
+            rows[nextRow].isNextStop = true;
+          }
+          if (seg.type === "bus" && info.plate &&
+              info.plateRowIdx >= 0 && rows[info.plateRowIdx]) {
+            var prow = rows[info.plateRowIdx];
+            if (!prow.vehicle) {
+              prow.vehicle = { labels: [], inferred: false };
+            }
+            prow.vehicle.labels = (prow.vehicle.labels || [])
+              .filter(function (l) { return l !== info.plate; });
+            prow.mineLabel = "你搭的車 " + info.plate;
+          }
+          if (isMrtSeg(seg)) {
+            /* 下一班車位置徽章與你的定位點合成一個：
+               改標你搭的車，不再另掛「列車約在此」 */
+            rows.forEach(function (row) {
+              if (row.vehicle && row.vehicle.kind === "train") {
+                row.vehicle = null;
+              }
+            });
+            var mineRow = prevRow >= 0 ? prevRow : boardRow;
+            if (mineRow >= 0 && rows[mineRow]) {
+              rows[mineRow].mineLabel = "你搭的車";
+            }
+          }
+          return info;
         }
         function geoMarkerHtml(loc) {
           if (!loc || loc.none || loc.far) return "";
@@ -11814,6 +12312,7 @@
           geo.on = false;
           geo.pos = null;
           geo.lastRenderPos = null;
+          geo.hist = [];
         }
         function toggleGeo() {
           if (geo.on) {
@@ -11832,6 +12331,7 @@
           }
           geo.on = true;
           geo.error = "";
+          geo.hist = [];
           /* 鎖定中開定位：記住選擇，跳開/重開回來自動恢復 */
           if (routeLock) persistLock();
           /* 開定位只確保站序清單已載入（已有清單不抓、完全
@@ -11842,7 +12342,21 @@
           geo.watchId = navigator.geolocation.watchPosition(
             function (p) {
               geo.pos = { lat: p.coords.latitude, lon: p.coords.longitude,
-                accuracy: p.coords.accuracy, at: p.timestamp || Date.now() };
+                accuracy: p.coords.accuracy, at: p.timestamp || Date.now(),
+                speed: typeof p.coords.speed === "number"
+                  ? p.coords.speed : null };
+              /* 本機保留最近 3 分鐘位置判沿站序移動（補鎖用），
+                 不上傳、不保存到 localStorage */
+              var lastHist = geo.hist[geo.hist.length - 1];
+              if (!lastHist || geo.pos.at - lastHist.at >= 2000) {
+                geo.hist.push({ lat: geo.pos.lat, lon: geo.pos.lon,
+                  at: geo.pos.at });
+                while (geo.hist.length &&
+                    geo.pos.at - geo.hist[0].at > 180000) {
+                  geo.hist.shift();
+                }
+                if (geo.hist.length > 120) geo.hist.shift();
+              }
               geo.error = "";
               renderGeo();
               /* 位置跟隨移動，但時間軸標記最多每 5 秒、移動 20 公尺
@@ -12053,6 +12567,157 @@
           persistLock();
           render();
         }
+        /* 補鎖這台車：計畫時間已過、畫面已跳下一班時，
+           以目前 GPS 位置往回推上車時間（impliedDep）、
+           往後推下車與後續段，鎖成進行中行程。
+           底稿用目前顯示選項或現在重算的接駁（取發車
+           較接近推算上車的那份，末班／明天首班不拿來
+           當底稿），後續段銜接沿用 lockAdjOption
+           （步行跟著走、固定班次不提早於計畫），
+           再把修正後時間烘焙成鎖定快照，之後 GPS 修正、
+           ETA、持久化、更新鈕靠右、重開保留都沿用既有鎖定。 */
+        function lockOnboard() {
+          var cand = null;
+          try { cand = onboardCandidate(); } catch (e) { cand = null; }
+          if (!cand || routeLock) return;
+          var segIdx = cand.segIdx, implied = cand.impliedDep;
+          var bases = [];
+          if (currentOption && geoPlanOption(currentOption)) {
+            bases.push({ o: currentOption, penalty: 0 });
+          }
+          try {
+            var fresh = chainForward(nowMinutes(), state.holiday,
+              false);
+            if (fresh && fresh.options && fresh.options.length &&
+                geoPlanOption(fresh.options[0])) {
+              bases.push({ o: fresh.options[0], penalty: 1 });
+            }
+          } catch (e) { /* 重算失敗就用目前選項 */ }
+          var snap = null;
+          if (bases.length) {
+            bases.sort(function (a, b) {
+              var da = Math.abs(alignTo(
+                a.o.segs[segIdx].dep, implied) - implied) + a.penalty;
+              var db = Math.abs(alignTo(
+                b.o.segs[segIdx].dep, implied) - implied) + b.penalty;
+              return da - db;
+            });
+            snap = snapshotOption(bases[0].o);
+            /* 整份時間對齊到推算上車那一天（跨午夜） */
+            var shift = alignTo(snap.segs[segIdx].dep, implied) -
+              snap.segs[segIdx].dep;
+            if (shift) {
+              snap.segs.forEach(function (sg) {
+                sg.dep += shift; sg.arr += shift;
+                if (isFinite(sg.at)) sg.at += shift;
+              });
+              snap.leaveBy += shift; snap.arrive += shift;
+              if (isFinite(snap.start)) snap.start += shift;
+            }
+          } else {
+            /* 沒有可用底稿（例如沒選時間）：依路段車程
+               往回／往後串一份時間表，仍可補鎖 */
+            var list = segments();
+            var built = list.map(function (seg, i) {
+              var ride = seg.type === "walk"
+                ? (seg.minutes || 0) : segRideEst(seg);
+              return { seg: i === segIdx ? cand.seg : seg,
+                type: seg.type, dep: 0, arr: 0, at: 0, wait: 0,
+                ride: ride, source: "est", dest: null, train: null,
+                trainType: null, ending: null, walkBefore: 0,
+                walkAfter: 0, tight: false, readyAt: null,
+                optId: null };
+            });
+            built[segIdx].dep = implied;
+            built[segIdx].arr = implied + cand.ride;
+            for (var bi = segIdx - 1; bi >= 0; bi--) {
+              built[bi].arr = built[bi + 1].dep -
+                (built[bi].type === "walk" ? 0
+                  : transferInfo(built[bi].seg,
+                      built[bi + 1].seg).mins);
+              built[bi].dep = built[bi].arr - built[bi].ride;
+            }
+            for (var fi = segIdx + 1; fi < built.length; fi++) {
+              built[fi].dep = built[fi - 1].arr +
+                (built[fi].type === "walk" ? 0
+                  : transferInfo(built[fi - 1].seg,
+                      built[fi].seg).mins);
+              built[fi].arr = built[fi].dep + built[fi].ride;
+            }
+            built.forEach(function (sg, i) {
+              sg.at = i === 0 ? sg.dep : built[i - 1].arr;
+              sg.wait = Math.max(0, sg.dep - sg.at);
+            });
+            snap = { segs: built, leaveBy: built[0].dep,
+              arrive: built[built.length - 1].arr,
+              start: built[0].dep, desired: null, slack: 0,
+              pinned: false };
+          }
+          /* 你坐的方案為準（備選方案中途上車也鎖對那班） */
+          var cleanSeg = Object.assign({}, cand.seg);
+          delete cleanSeg._detailId;
+          delete cleanSeg._parentSegId;
+          snap.segs[segIdx].seg = cleanSeg;
+          snap.segs[segIdx].ride = cand.ride;
+          snap.segs[segIdx].arr = snap.segs[segIdx].dep + cand.ride;
+          if (cand.seg._optId) {
+            snap.segs[segIdx].optId = cand.seg._optId;
+          }
+          var delta = implied - snap.segs[segIdx].dep;
+          var actuals = {};
+          snap.segs.forEach(function (sg, i) {
+            if (i < segIdx) actuals[i] = { dep: sg.dep + delta };
+          });
+          actuals[segIdx] = { dep: implied };
+          var at = Date.now(), nowMin = nowMinutes();
+          routeLock = { option: snap, sig: lockSignature(), at: at,
+            mode: "forward", routeId: curRoute().id,
+            tripDir: curRoute().tripDir, arriveAt: at,
+            geoOn: true, actuals: actuals,
+            adj: { segIdx: segIdx, frac: cand.frac, delta: delta,
+              atFrame: cand.posMin },
+            planArriveAt: at, lastPosAt: geo.pos.at };
+          var adjOpt = null;
+          try { adjOpt = lockAdjOption(); } catch (e) { adjOpt = null; }
+          if (adjOpt) {
+            var baked = adjOpt.segs.map(function (sg) {
+              return { seg: sg.seg, type: sg.type, dep: sg.dep,
+                arr: sg.arr, at: sg.at, wait: sg.wait, ride: sg.ride,
+                source: sg.source, dest: sg.dest, train: sg.train,
+                trainType: sg.trainType, ending: sg.ending,
+                walkBefore: 0, walkAfter: 0, tight: !!sg.tight,
+                readyAt: typeof sg.readyAt === "number"
+                  ? sg.readyAt : null,
+                optId: sg.optId || null };
+            });
+            var leaveBy = baked[0].type === "walk"
+              ? baked[0].dep : baked[0].at;
+            routeLock.option = { segs: baked, leaveBy: leaveBy,
+              arrive: baked[baked.length - 1].arr, start: leaveBy,
+              desired: snap.desired, slack: 0, pinned: false };
+            routeLock.adj = { segIdx: segIdx, frac: cand.frac,
+              delta: 0, atFrame: cand.posMin };
+            var bakedActuals = {};
+            baked.forEach(function (sg, i) {
+              if (i <= segIdx) bakedActuals[i] = { dep: sg.dep };
+            });
+            bakedActuals[segIdx] = { dep: implied };
+            routeLock.actuals = bakedActuals;
+          }
+          routeLock.arriveAt = at +
+            (alignTo(routeLock.option.arrive, nowMin) - nowMin) *
+            60000;
+          routeLock.planArriveAt = routeLock.arriveAt;
+          onboardCache = { key: "", value: null };
+          persistLock();
+          render();
+          /* 按下就回到主畫面看鎖定後的預計抵達 */
+          var reduce = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches;
+          window.scrollTo({ top: 0,
+            behavior: reduce ? "auto" : "smooth" });
+        }
         /* 鎖定後依定位實際進度修正時間點：計畫時間表只是
            反推的配班（等車時間常被墊得很長），人實際搭上
            更早的班次時，鎖定畫面不能還停在計畫值。作法：
@@ -12249,6 +12914,7 @@
             fmtDur(p.remain) + "</b>";
         }
         function renderLockBar() {
+          renderOnboardBar();
           var btn = $("lockBtn"), text = $("lockText");
           /* 鎖定中隱藏用不到的按鈕（查詢設定／去回程／路線
              chips；更新保留），解除鎖定恢復；見 body.route-locked */
@@ -14166,7 +14832,9 @@
             (row.inTrip ? " in-trip" : "") +
             (row.outTrip ? " out-trip" : "") +
             (row.skip || row.beyond ? " skip" : "") +
-            (row.vehicle ? " vehicle" : "");
+            (row.vehicle ? " vehicle" : "") +
+            (row.mineLabel ? " mine-vehicle" : "") +
+            (row.isNextStop ? " next-stop" : "");
           var tags = (row.isBoard
               ? '<span class="dtag">' + esc(row.boardTag || "上車站") +
                 "</span>" : "") +
@@ -14190,14 +14858,26 @@
             esc(prettyStopName(row.name)) + "</span>" + tags +
             (meta ? '<span class="dmeta">' + meta + "</span>" : "") +
             "</span>" +
-            (row.vehicle
-              ? '<span class="dvehicle' +
-                (row.vehicle.kind === "train" ? " train" : "") + '">' +
-                (row.vehicle.labels || [row.vehicle.label])
-                  .map(function (label) {
-                    return '<span class="dvehicle-line">' + iconSvg +
-                      esc(label) + "</span>";
-                  }).join("") + "</span>"
+            (row.vehicle || row.mineLabel
+              ? '<span class="dvehicles">' +
+                (row.mineLabel
+                  ? '<span class="dvehicle mine">' +
+                    '<span class="dvehicle-line">' + iconSvg +
+                    esc(row.mineLabel) + "</span></span>"
+                  : "") +
+                (row.vehicle &&
+                    (row.vehicle.labels || [row.vehicle.label])
+                      .filter(Boolean).length
+                  ? '<span class="dvehicle' +
+                    (row.vehicle.kind === "train" ? " train" : "") +
+                    '">' +
+                    (row.vehicle.labels || [row.vehicle.label])
+                      .filter(Boolean)
+                      .map(function (label) {
+                        return '<span class="dvehicle-line">' +
+                          iconSvg + esc(label) + "</span>";
+                      }).join("") + "</span>"
+                  : "") + "</span>"
               : "<span></span>") +
             '<span class="daxis"><span class="ddot"></span></span></li>';
         }
@@ -14256,7 +14936,7 @@
               }).join("") + "</div>"
             : "";
           var tabsHtml = "", rowsHtml = "", footText = "", noteText = "";
-          var aboveHtml = "";
+          var aboveHtml = "", detailBarHtml = "";
           /* 副標跟著正在看的方向走：看反方向就明說，不與標題矛盾 */
           var subHtml = "你的路段：" + esc(segBoardLabel(seg)) + " → " +
             esc(segAlightLabel(seg));
@@ -14276,6 +14956,13 @@
                 esc(segAlightLabel(seg));
             }
             var data = busDetailRows(seg, dir);
+            var hereBus = dir === seg.direction
+              ? detailHereInfo(seg) : null;
+            if (hereBus) applyHereToRows(data.rows, hereBus, seg);
+            if (hereBus && hereBus.confirmed && !routeLock) {
+              detailBarHtml = '<div class="onboard-bar detail">' +
+                onboardBarHtml(hereBus, true) + "</div>";
+            }
             if (dir === seg.direction) {
               var llDetail = busLiveLast(seg, state.holiday);
               if (llDetail.passed) {
@@ -14300,13 +14987,28 @@
                   "</div>";
               }
             }
-            rowsHtml = data.rows.length
-              ? '<div class="detail-colhead"><span class="c1">車到站</span>' +
+            if (data.rows.length) {
+              var busRowHtmls = data.rows.map(function (row) {
+                var pill = row.boardedPill
+                  ? '<span class="dpill boarded">已上車</span>'
+                  : row.nextStopPill
+                  ? '<span class="dpill nextstop">下一站</span>'
+                  : busDetailPill(row);
+                return detailRowHtml(row, pill, BUS_ICON_SVG);
+              });
+              if (hereBus) {
+                busRowHtmls.splice(Math.max(0, Math.min(
+                  busRowHtmls.length, hereBus.markerAfterIdx + 1)),
+                  0, detailHereHtml(hereBus, seg));
+              }
+              rowsHtml = '<div class="detail-colhead">' +
+                '<span class="c1">車到站</span>' +
                 "<span>站名</span><span></span><span></span></div>" +
-                '<ol class="detail-list">' + data.rows.map(function (row) {
-                  return detailRowHtml(row, busDetailPill(row), BUS_ICON_SVG);
-                }).join("") + "</ol>"
-              : '<div class="detail-empty">站序載入中，按「更新」重抓後再看。</div>';
+                '<ol class="detail-list">' +
+                busRowHtmls.join("") + "</ol>";
+            } else {
+              rowsHtml = '<div class="detail-empty">站序載入中，按「更新」重抓後再看。</div>';
+            }
             var etaEntry = etaCache[segSignature(seg)];
             var vehicleNote = "", vehicleFoot = "";
             if (data.vehicleState === "live") {
@@ -14632,6 +15334,13 @@
                   esc(e) + "</button>";
               }).join("") + "</div>";
             var mdata = mrtDetailRows(seg, dest);
+            var hereMrt = dest === seg.destName
+              ? detailHereInfo(seg) : null;
+            if (hereMrt) applyHereToRows(mdata.rows, hereMrt, seg);
+            if (hereMrt && hereMrt.confirmed && !routeLock) {
+              detailBarHtml = '<div class="onboard-bar detail">' +
+                onboardBarHtml(hereMrt, true) + "</div>";
+            }
             var srcText = mdata.source === "table"
               ? "依站別時刻表推估" : "依班距估算";
             var nextHtml;
@@ -14651,23 +15360,31 @@
                 esc(segBoardLabel(seg)) + "（<b>" + fmt(mdata.nextDep) +
                 "</b>）。";
             }
-            aboveHtml = '<div class="detail-next">' + nextHtml +
-              ' <span class="src">' + srcText + "，非即時定位</span></div>" +
+            aboveHtml = (hereMrt && hereMrt.confirmed
+              ? ""
+              : '<div class="detail-next">' + nextHtml +
+                ' <span class="src">' + srcText +
+                "，非即時定位</span></div>") +
               '<div class="detail-legend">' +
-              '<span class="lg-item"><span class="lg-train">' +
-              TRAIN_ICON_SVG +
-              "列車約在此</span><span>＝下一班車的位置</span></span>" +
+              (hereMrt && hereMrt.confirmed
+                ? '<span class="lg-item"><span class="lg-train">' +
+                  TRAIN_ICON_SVG +
+                  "你搭的車</span><span>＝你現在搭的這班</span></span>"
+                : '<span class="lg-item"><span class="lg-train">' +
+                  TRAIN_ICON_SVG +
+                  "列車約在此</span><span>＝下一班車的位置</span></span>") +
               (mdata.sameDir
                 ? '<span class="lg-item"><span class="lg-band"></span>' +
                   "<span>底色＝你搭的區間</span></span>"
                 : "<span>你的乘車區間在反方向，這個方向不畫底色</span>") +
               "</div>";
-            rowsHtml = '<div class="detail-colhead">' +
-              '<span class="c1">下一班到站</span><span>站名</span>' +
-              "<span></span><span></span></div>" +
-              '<ol class="detail-list">' +
-              mdata.rows.map(function (row) {
+            var mrtRowHtmls = mdata.rows.map(function (row) {
                 var pill;
+                if (row.boardedPill) {
+                  pill = '<span class="dpill boarded">已上車</span>';
+                } else if (row.nextStopPill) {
+                  pill = '<span class="dpill nextstop">下一站</span>';
+                } else
                 if (row.est === null) {
                   pill = '<span class="dpill status">末班已過</span>';
                 } else if (row.isBoard && row.diff <= 1) {
@@ -14690,7 +15407,17 @@
                     '">' + fmt(row.est) + "</span>";
                 }
                 return detailRowHtml(row, pill, TRAIN_ICON_SVG);
-              }).join("") + "</ol>";
+              });
+            if (hereMrt) {
+              mrtRowHtmls.splice(Math.max(0, Math.min(
+                mrtRowHtmls.length, hereMrt.markerAfterIdx + 1)),
+                0, detailHereHtml(hereMrt, seg));
+            }
+            rowsHtml = '<div class="detail-colhead">' +
+              '<span class="c1">下一班到站</span><span>站名</span>' +
+              "<span></span><span></span></div>" +
+              '<ol class="detail-list">' +
+              mrtRowHtmls.join("") + "</ol>";
             footText = (mdata.updatedAt
               ? "資料更新 " + fmtClock(mdata.updatedAt) + "（" +
                 detailAgeText(mdata.updatedAt) + "）· "
@@ -14715,7 +15442,8 @@
               : seg.type === "tym" ? "機捷詳細路線圖"
               : seg.lineName + "詳細路線圖") +
             '</div><div class="detail-sub">' + subHtml +
-            "</div></div>" + segChips + tabsHtml + aboveHtml +
+            "</div></div>" + segChips + detailBarHtml + tabsHtml +
+            aboveHtml +
             '<div class="detail-scroll">' + rowsHtml + "</div>" +
             '<div class="detail-foot"><span class="t">' + esc(footText) +
             '</span><button type="button" class="detail-refresh" ' +
@@ -14985,6 +15713,7 @@
             "（捷運／機捷／高鐵站座標來自 Wikidata，公車站牌與台鐵站座標來自 TDX），在時間軸標示你在哪一段、" +
             "距最近站多遠；位置不會上傳或保存，再按一次「定位」即停止追蹤。還在步行往上車站、" +
             "車還沒發時顯示「步行中・距上車站約幾公尺」，不會誤判已上車；真的上車後才顯示在該段上。" +
+            "詳細路線圖也會標你的位置：路線軸上一個藍色定位點落在兩站之間，已在車上標「你現在在這裡・在652上」，你搭的車牌藍底、下一站與已上車站都標好。" +
             "公車站序座標抓不到時" +
             "只剩上下車站連線，改沿站序走廊約略判斷你在這一段上（畫面會標示約略），不誤判不在路線附近。");
           items.push("鎖定這條路線：已在車上時按即時狀態列右邊的「鎖定」按鈕，目前顯示的這班接駁（各段班次）" +
@@ -14992,7 +15721,8 @@
             "已走完的段標實際約時間，目前這段由完成% 推實際發車，後續段與預計抵達依目前位置" +
             "重算（高鐵／台鐵固定班次不提早於計畫發車），計畫時間以小字對照；提早搭上更早班次" +
             "或誤點都會反映。鎖定與修正進度會存在這台裝置（不含你的位置），跳開 app、定位中斷" +
-            "或重開回來仍保留這班與修正後抵達時間、定位原本開著也會自動恢復；抵達後 30 分鐘或" +
+            "或重開回來仍保留這班與修正後抵達時間、定位原本開著也會自動恢復；" +
+            "若已在車上但計畫時間已過、畫面跳到下一班，定位判定你在車上時主畫面與詳細路線圖會出現藍色列，按「鎖定這台車」就以目前位置往回推上車、往後推抵達，補鎖你坐的這班，不用改時間；抵達後 30 分鐘或" +
             "再按一次「鎖定」才清除，切換路線／方向或修改路段也會自動解除。");
           $("assumptionsList").innerHTML = items.map(function (t) {
             return "<li>" + t + "</li>";
@@ -19861,6 +20591,16 @@
             markIconUsed("lock");
             toggleLock();
           });
+          $("onboardBar").addEventListener("click", function (e) {
+            var el = e.target;
+            while (el && el !== this &&
+                !(el.getAttribute && el.getAttribute("data-lock-onboard"))) {
+              el = el.parentNode;
+            }
+            if (!el || el === this) return;
+            markIconUsed("lock");
+            lockOnboard();
+          });
           function loadVehiclesForOpenPanels() {
             /* 開末班／詳細面板不查詢即時資料（不偷抓配額）：
                車號先用快取，面板內按「更新」才抓車號；
@@ -19936,10 +20676,16 @@
             while (el && el !== this &&
                 !el.getAttribute("data-detail-dir") &&
                 !el.getAttribute("data-detail-seg") &&
+                !el.getAttribute("data-lock-onboard") &&
                 el.id !== "detailRefresh") {
               el = el.parentNode;
             }
             if (!el || el === this) return;
+            if (el.getAttribute("data-lock-onboard")) {
+              markIconUsed("lock");
+              lockOnboard();
+              return;
+            }
             if (el.id === "detailRefresh") {
               commitTimeInput();
               render();
